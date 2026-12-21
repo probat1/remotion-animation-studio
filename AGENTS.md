@@ -5,6 +5,7 @@ This repo is a toolkit for making animated videos with Remotion. Read [docs/GUID
 ## Rules
 
 - Reuse the characters, sets, props and sounds here before drawing new ones.
+- Give every video its own cast. Pick people with `cast("judge", "my-video-name")`, not `LOOKS.judge`, so two videos do not share the same faces.
 - Build the audio first. Tie cuts and animation to spoken words with the helpers in `src/scenes/helpers.tsx`; do not hard-code frame numbers for them.
 - Do not edit `src/timing.ts` or `src/captions.ts`. `npm run audio` generates them.
 - Drive all motion from `useCurrentFrame()`. Do not use CSS transitions, CSS animations, timers or `Math.random()`; use Remotion's `random("seed")`.

@@ -1,10 +1,23 @@
-import React from "react";
+import React, { useLayoutEffect, useRef } from "react";
 import { AbsoluteFill } from "remotion";
+import * as AnimalsA from "./components/AnimalsA";
+import * as Boats from "./components/Boats";
+import * as Buildings from "./components/Buildings";
+import * as Effects from "./components/Effects";
+import * as Everyday from "./components/Everyday";
+import * as HistoryProps from "./components/HistoryProps";
+import * as Icons from "./components/Icons";
+import * as Landmarks from "./components/Landmarks";
+import * as MoreAnimals from "./components/MoreAnimals";
+import * as MoreVehicles from "./components/MoreVehicles";
+import * as Nature from "./components/Nature";
+import * as Pyramids from "./components/Pyramids";
+import * as Space from "./components/Space";
 import * as P from "./components/Props";
 import * as S from "./components/Scenery";
 import * as Sets from "./components/Sets";
 import * as Cars from "./components/Vehicles";
-import { Expression, Hold, LOOKS, POSES, PuppetCharacter } from "./components/PuppetCharacter";
+import { Expression, FANTASY, HISTORY, Hold, LOOKS, Look, MODERN, POSES, PuppetCharacter, vary } from "./components/PuppetCharacter";
 import { ACT_PALETTES, FONTS } from "./theme";
 
 /* Contact sheets of every asset, labelled with the name you use in code. */
@@ -16,7 +29,7 @@ const Sheet: React.FC<{ title: string; cols: number; cellW: number; cellH: numbe
       {items.map(([name, node]) => (
         <div key={name} style={{ width: cellW, height: cellH, background: bg, borderRadius: 12, overflow: "hidden", position: "relative" }}>
           {node}
-          <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, background: "rgba(20,24,39,0.86)", fontSize: 19, fontWeight: 600, textAlign: "center", lineHeight: "32px" }}>{name}</div>
+          <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, background: "rgba(20,24,39,0.86)", fontSize: name.length > 16 ? 16 : 19, fontWeight: 600, textAlign: "center", lineHeight: "32px" }}>{name}</div>
         </div>
       ))}
     </div>
@@ -29,12 +42,14 @@ const Fit: React.FC<{ box: [number, number, number, number]; children: React.Rea
   <svg viewBox={box.join(" ")} width="100%" height="100%" style={{ position: "absolute", inset: 0 }}>{children}</svg>
 );
 
-const HUMAN: [number, number, number, number] = [-190, -520, 380, 590];
-const who = Object.keys(LOOKS);
-export const CHAR_H = sheetHeight(who.length, 9, 300);
-export const Characters: React.FC = () => (
-  <Sheet title="CHARACTERS  ·  LOOKS" cols={9} cellW={190} cellH={300} items={who.map((k) => [k, <Fit key={k} box={HUMAN}><PuppetCharacter id={k} look={LOOKS[k]} x={0} y={0} /></Fit>])} />
-);
+const HUMAN: [number, number, number, number] = [-150, -600, 440, 700];
+const castSheet = (title: string, group: Record<string, Look>): [React.FC, number] => {
+  const names = Object.keys(group);
+  return [() => <Sheet title={`${title}  ·  ${names.length}`} cols={10} cellW={169} cellH={270} items={names.map((k) => [k, <Fit key={k} box={HUMAN}><PuppetCharacter id={k} look={group[k]} x={0} y={0} /></Fit>])} />, sheetHeight(names.length, 10, 270)];
+};
+export const [ModernCast, MODERN_H] = castSheet("MODERN CHARACTERS", MODERN);
+export const [HistoryCast, HISTORY_H] = castSheet("HISTORY AND ROYALTY", HISTORY);
+export const [FantasyCast, FANTASY_H] = castSheet("FANTASY, ROBOTS AND ANIMALS", FANTASY);
 
 const poses = Object.keys(POSES);
 export const POSE_H = sheetHeight(poses.length, 9, 270);
@@ -48,10 +63,19 @@ export const Expressions: React.FC = () => (
   <Sheet title="EXPRESSIONS" cols={6} cellW={292} cellH={290} items={FACES.map((k) => [k, <Fit key={k} box={[-90, -470, 180, 190]}><PuppetCharacter id={k} look={LOOKS.townsman} x={0} y={0} expression={k} /></Fit>])} />
 );
 
-const HOLDS: Hold[] = ["books", "briefcase", "crowbar", "glass", "phone", "magnifier", "binder", "flashlight", "pen", "paper", "crutch", "spear", "sword", "shield", "roundShield", "scutum", "hammer", "scroll", "crosier", "quill", "pick", "trowel", "coinbag", "cross", "candle", "bundle", "standard"];
-export const HOLD_H = sheetHeight(HOLDS.length, 9, 290);
+const HOLDS: Hold[] = ["books", "briefcase", "crowbar", "glass", "phone", "magnifier", "binder", "flashlight", "pen", "paper", "spear", "sword", "shield", "roundShield", "scutum", "hammer", "scroll", "crosier", "quill", "pick", "trowel", "coinbag", "cross", "candle", "bundle", "standard", "jug", "mug", "beef", "brush", "umbrella", "parasol", "balloon", "guitar", "microphone", "smartphone", "laptop", "tablet", "camcorder", "coffee", "pizza", "iceCream", "burger", "soda", "wand", "orbStaff", "broom", "mop", "wrench", "screwdriver", "saw", "axe", "bow", "torch", "lantern", "key", "gavel", "flask", "testTube", "syringe", "clipboard", "newspaper", "letter", "flowers", "gift", "trophy", "flag", "sign", "ball", "basketball", "racket", "bat", "fishingRod", "shovel", "pitchfork", "tray", "pan", "ladle", "rollingPin", "palette", "megaphone", "binoculars", "spyglass", "skull", "crystalBall", "fan", "katana", "cash", "map", "compass", "teddy", "cane", "club", "lasso", "medkit", "blueprint", "diploma", "wateringCan", "gamepad", "boxingGlove", "drumstick", "popcorn", "donut", "hourglass", "bomb"];
+export const HOLD_H = sheetHeight(HOLDS.length, 10, 250);
 export const HeldItems: React.FC = () => (
-  <Sheet title="HELD ITEMS" cols={9} cellW={190} cellH={290} items={HOLDS.map((k) => [k, <Fit key={k} box={[-230, -620, 500, 700]}><PuppetCharacter id={k} look={LOOKS.villager} x={0} y={0} hold={k} pose={POSES.staff} /></Fit>])} />
+  <Sheet title={`HELD ITEMS  ·  ${HOLDS.length}`} cols={10} cellW={169} cellH={250} items={HOLDS.map((k) => [k, <Fit key={k} box={[-110, -640, 480, 710]}><PuppetCharacter id={k} look={LOOKS.dad} x={0} y={0} hold={k} pose={POSES.staff} /></Fit>])} />
+);
+
+/** The same judge, a different person for each seed: vary(LOOKS.judge, "seed"). */
+export const VARY_H = sheetHeight(20, 10, 270);
+export const VariedCast: React.FC = () => (
+  <Sheet title="VARY  ·  ONE LOOK, ENDLESS PEOPLE" cols={10} cellW={169} cellH={270} items={Array.from({ length: 20 }).map((_, i) => {
+    const from = i < 10 ? "judge" : "casual";
+    return [`${from} "case-${i + 1}"`, <Fit key={i} box={HUMAN}><PuppetCharacter id={`v${i}`} look={vary(LOOKS[from], `case-${i + 1}`, from === "casual")} x={0} y={0} /></Fit>];
+  })} />
 );
 
 const PROPS: Array<[string, React.ReactNode]> = [
@@ -123,3 +147,37 @@ export const Skies: React.FC = () => (
     <div key={k} style={{ position: "absolute", width: 1080, height: 1920, transform: "scale(0.27)", transformOrigin: "0 0" }}><S.SkyV sky={k} clouds={4} sun={[780, 560, 80]} h={1500} /></div>
   )])} />
 );
+
+/** Measures the art once and frames it, so new assets need no hand-written box. */
+const AutoFit: React.FC<{ box?: string; children: React.ReactNode }> = ({ box, children }) => {
+  const svg = useRef<SVGSVGElement>(null);
+  const g = useRef<SVGGElement>(null);
+  useLayoutEffect(() => {
+    if (box || !svg.current || !g.current) return;
+    const b = g.current.getBBox();
+    const m = Math.max(b.width, b.height) * 0.05;
+    svg.current.setAttribute("viewBox", `${b.x - m} ${b.y - m} ${b.width + m * 2} ${b.height * 1.16 + m * 2}`);
+  }, [box]);
+  return <svg ref={svg} viewBox={box ?? "-200 -400 400 440"} width="100%" height="100%" style={{ position: "absolute", inset: 0 }}><g ref={g}>{children}</g></svg>;
+};
+
+/** Every component a file exports becomes a cell. Full-frame pieces are left out; props that must be given go in `extra`. */
+const FULL_FRAME = ["Rain", "Canopy", "Leaves", "Plaza", "ArenaInterior", "VaultedHall", "FarFields", "GrassField", "River", "FloodWave", "Rays", "Rewind", "StarField", "RailTrack", "Chain", "Measure"];
+const NEEDS: Record<string, object> = {
+  Bush: { seed: "a" }, BigX: { k: 1 }, Label: { x: 0, y: 0, t: "LABEL" }, CarvedStone: { label: "8" }, Clapper: { snap: 0, label: "TAKE 1" }, RampPyramid: { kind: "spiral", k: 1 },
+  Rocket: { thrust: 1 }, Fireplace: {}, Owl: { spear: false }, SpeechBubble: { text: "HELLO!" }, WaterTower: { sign: "TOWN" }, Dragon: { fire: true },
+};
+/** Art with hidden, clipped-off parts cannot be measured, so its box is given. */
+const BOXES: Record<string, string> = { Earth: "-205 -205 410 460", DeskGlobe: "-110 -215 220 255", GasGiant: "-180 -180 360 405", RedPlanet: "-140 -140 280 315", RingedPlanet: "-250 -170 500 400", IcePlanet: "-120 -120 240 270" };
+const assetSheet = (title: string, bg: string, ...files: object[]): [React.FC, number] => {
+  const items = files.flatMap((f) => Object.entries(f)).filter(([k, v]) => /^[A-Z][a-z0-9]/.test(k) && typeof v === "function" && !FULL_FRAME.includes(k)) as Array<[string, React.FC]>;
+  return [() => <Sheet title={`${title}  ·  ${items.length}`} cols={9} cellW={190} cellH={210} bg={bg} items={items.map(([k, Art]) => [k, <AutoFit key={k} box={BOXES[k]}><Art {...NEEDS[k]} /></AutoFit>])} />, sheetHeight(items.length, 9, 210)];
+};
+const { FilmCamera, Clapper, ...Vessels } = Boats;
+export const [AnimalSheet, ANIMAL_H] = assetSheet("ANIMALS AND CREATURES", "#CFE3D6", AnimalsA, MoreAnimals);
+export const [BuildingSheet, BUILDING_H] = assetSheet("BUILDINGS, LANDMARKS AND NATURE", "#BFD9E6", Buildings, Landmarks, Pyramids, Nature);
+export const [VehicleSheet, VEHICLE_H] = assetSheet("VEHICLES, BOATS AND AIRCRAFT", "#BFD9E6", MoreVehicles, Vessels);
+export const [EverydaySheet, EVERYDAY_H] = assetSheet("EVERYDAY OBJECTS", "#D9D2E6", Everyday, { FilmCamera, Clapper });
+export const [HistorySheet, HISTORY_PROPS_H] = assetSheet("TREASURE, TRADE AND CRAFT", "#D9CDB8", HistoryProps);
+export const [SpaceSheet, SPACE_H] = assetSheet("SPACE", "#1B2140", Space);
+export const [IconSheet, ICON_H] = assetSheet("ICONS AND COMIC MARKS", "#B9C6D6", Icons, { BigX: Effects.BigX, Label: Effects.Label });

@@ -42,7 +42,37 @@ A character:
 <PuppetCharacter id="hero" look={LOOKS.king} x={540} y={1900} scale={3} talking expression="grin" pose={POSES.cheer} />
 ```
 
-Its origin is between the feet, and it is about 440 px tall at scale 1. To make a new character, add an entry to `LOOKS`.
+Its origin is between the feet, and it is about 440 px tall at scale 1. To make a new character, add an entry to `src/components/Characters.ts`.
+
+### A different cast for every video
+
+If the same judge turns up in every video, viewers notice. Pick people by role and give your video's name as the seed:
+
+```tsx
+const [judge] = cast("judge", "my-video-name");
+const [copA, copB] = cast("cop", "my-video-name", 2);
+```
+
+`cast` returns a list; the third value is how many people you need. The same name always gives the same people, so a character stays the same for the whole video. The roles are listed in `CAST`.
+
+For crowds, or when you have used everyone in a role, `vary` makes a new person in the same clothes:
+
+```tsx
+const newJudge = vary(LOOKS.judge, "my-video-name");
+const crowd = Array.from({ length: 12 }, (_, i) => vary(LOOKS.casual, `crowd${i}`, true));
+```
+
+The `true` also changes the colour of the top. Some characters hold something by default; pass `hold` to change it.
+
+### Objects, animals, buildings and vehicles
+
+Import them from their file and place them with `x`, `y` and `s` (scale). Most stand on their origin; planets and icons are centred on it. Browse the names in the **Gallery** folder in the Studio.
+
+```tsx
+<Courthouse x={540} y={1500} s={1.4} />
+<Dog x={300} y={1700} run={1} />
+<Taxi x={700} y={1720} run={1} flip />
+```
 
 A sound effect, using any file name from `public/sfx`:
 

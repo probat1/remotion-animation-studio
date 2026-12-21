@@ -5,11 +5,21 @@ import * as G from "./Gallery";
 import { FPS, TOTAL_FRAMES } from "./timing";
 
 const sheets: Array<[string, React.FC, number]> = [
-  ["Characters", G.Characters, G.CHAR_H],
+  ["CharactersModern", G.ModernCast, G.MODERN_H],
+  ["CharactersHistory", G.HistoryCast, G.HISTORY_H],
+  ["CharactersFantasy", G.FantasyCast, G.FANTASY_H],
+  ["CharactersVaried", G.VariedCast, G.VARY_H],
   ["Poses", G.Poses, G.POSE_H],
   ["Expressions", G.Expressions, G.FACE_H],
   ["HeldItems", G.HeldItems, G.HOLD_H],
   ["Props", G.PropsSheet, G.PROP_H],
+  ["Animals", G.AnimalSheet, G.ANIMAL_H],
+  ["Buildings", G.BuildingSheet, G.BUILDING_H],
+  ["Vehicles", G.VehicleSheet, G.VEHICLE_H],
+  ["Everyday", G.EverydaySheet, G.EVERYDAY_H],
+  ["Treasure", G.HistorySheet, G.HISTORY_PROPS_H],
+  ["Space", G.SpaceSheet, G.SPACE_H],
+  ["Icons", G.IconSheet, G.ICON_H],
   ["Sets", G.SetsSheet, G.SET_H],
   ["Skies", G.Skies, G.SKY_H],
 ];

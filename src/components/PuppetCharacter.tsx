@@ -1,6 +1,11 @@
 import React from "react";
 import { random, useCurrentFrame } from "remotion";
 import { FPS, breathe } from "../theme";
+import { ExtraHold, extraHeld } from "./HeldItems";
+import {
+  BackExtras, BodyExtras, Extra, ExtraHair, ExtraHat, ExtraOutfit, FaceBase, FaceExtras, FaceShape, Nose, NoseShape, Species, SpeciesBack, SpeciesFace, SpeciesMuzzle,
+  extraHairBack, extraHairFront, extraHat, extraOutfit, eyeShift, shade,
+} from "./Wardrobe";
 
 /* =============================================================================
  * Articulated flat-color 2D puppet. No heavy outlines: 2-tone cel shading,
@@ -9,11 +14,13 @@ import { FPS, breathe } from "../theme";
  * Origin = point between the feet. Height ≈ 440 px at scale 1.
  * ========================================================================== */
 
-export type HairStyle = "wavy" | "long" | "short" | "bob" | "bald" | "curly" | "bun" | "none" | "tonsure" | "wig";
-export type HatStyle = "none" | "police" | "trooper" | "beanie" | "nasal" | "roman" | "viking" | "mitre" | "crown" | "tricorn" | "topper" | "hood" | "cap";
-export type Outfit = "mail" | "lorica" | "tunic" | "cloak" | "vestment" | "habit" | "apron" | "coat";
+export type HairStyle = "wavy" | "long" | "short" | "bob" | "bald" | "curly" | "bun" | "none" | "tonsure" | "wig" | ExtraHair;
+export type HatStyle = "none" | "police" | "trooper" | "beanie" | "nasal" | "roman" | "viking" | "mitre" | "crown" | "tricorn" | "topper" | "hood" | "cap" | "nemes" | "turban" | "pith" | "cloth" | "laurel" | "stepCrown" | "gladiator" | "lion" | "feather" | "snake" | ExtraHat;
+export type Outfit = "mail" | "lorica" | "tunic" | "cloak" | "vestment" | "habit" | "apron" | "coat" | "kilt" | ExtraOutfit;
 export type Expression = "neutral" | "smile" | "smirk" | "grin" | "shock" | "worried" | "angry" | "sad" | "focused" | "sing" | "shout" | "squint";
-export type Hold = "none" | "books" | "briefcase" | "crowbar" | "glass" | "phone" | "magnifier" | "binder" | "flashlight" | "pen" | "paper" | "crutch" | "spear" | "sword" | "shield" | "roundShield" | "scutum" | "hammer" | "scroll" | "crosier" | "quill" | "pick" | "trowel" | "coinbag" | "cross" | "candle" | "bundle" | "standard";
+export type Hold = "none" | "books" | "briefcase" | "crowbar" | "glass" | "phone" | "magnifier" | "binder" | "flashlight" | "pen" | "paper" | "crutch" | "spear" | "sword" | "shield" | "roundShield" | "scutum" | "hammer" | "scroll" | "crosier" | "quill" | "pick" | "trowel" | "coinbag" | "cross" | "candle" | "bundle" | "standard" | "jug" | "mug" | "beef" | "brush" | ExtraHold;
+/** Body shape. Heads stay the same size, so children look like children. */
+export type Build = "average" | "slim" | "broad" | "heavy" | "tall" | "short" | "child" | "toddler";
 
 export interface Look {
   skin: string;
@@ -37,173 +44,29 @@ export interface Look {
   outfit?: Outfit;
   trim?: string;
   cape?: string;
+  build?: Build;
+  face?: FaceShape;
+  nose?: NoseShape;
+  species?: Species;
+  /** scarves, medals, wings, freckles, earrings... as many as you like */
+  extras?: Extra[];
+  /** colour of scarf, necklace, sash, bowtie, flower */
+  accent?: string;
+  sleeves?: "long" | "short" | "none";
+  lashes?: boolean;
+  lips?: string;
+  glassesStyle?: "square" | "round" | "cat";
+  mustacheStyle?: "plain" | "handlebar" | "walrus";
+  beardStyle?: "full" | "goatee" | "long";
+  /** cloth over nose and mouth */
+  faceMask?: string;
+  /** what this character carries unless you pass your own `hold` */
+  hold?: Hold;
+  holdL?: Hold;
 }
 
-export const LOOKS: Record<string, Look> = {
-  suit: {
-    skin: "#F1C6A3", skinShade: "#D9A07E", hair: "#3A2418", hairStyle: "wavy",
-    top: "#E9DCC2", topShade: "#CDBE9F", bottom: "#4A3A30", bottomStyle: "flares", shoes: "#24160F",
-    jacket: { color: "#6B4A33", shade: "#563A27" }, tie: "#8C2F2B",
-  },
-  casual: {
-    skin: "#F1C6A3", skinShade: "#D9A07E", hair: "#3A2418", hairStyle: "wavy",
-    top: "#C9A36B", topShade: "#AD8752", bottom: "#3B4A66", bottomStyle: "flares", shoes: "#2A1A12",
-  },
-  jumpsuit: {
-    skin: "#EDC0A0", skinShade: "#D49C7A", hair: "#3A2418", hairStyle: "wavy",
-    top: "#D9792E", topShade: "#B8611F", bottom: "#D9792E", bottomStyle: "pants", shoes: "#3A2A20",
-  },
-  detective: {
-    skin: "#E8B48F", skinShade: "#C98E6A", hair: "#6B5340", hairStyle: "short",
-    top: "#EEF0F2", topShade: "#CDD2D8", bottom: "#3A3F4A", bottomStyle: "pants", shoes: "#1A1A1E",
-    tie: "#2F4E7A", mustache: true,
-  },
-  detective2: {
-    skin: "#C98E6A", skinShade: "#A8724F", hair: "#1E1510", hairStyle: "short",
-    top: "#DCE3EA", topShade: "#B9C4CF", bottom: "#47402F", bottomStyle: "pants", shoes: "#1A1A1E",
-    jacket: { color: "#6E6250", shade: "#584D3E" }, tie: "#7A2F2F", glasses: true,
-  },
-  cop: {
-    skin: "#E8B48F", skinShade: "#C98E6A", hair: "#3B2A20", hairStyle: "short",
-    top: "#2C3F66", topShade: "#223152", bottom: "#1E2A44", bottomStyle: "pants", shoes: "#0E0E12",
-    hat: "police", hatColor: "#1B2640", badge: true, tie: "#111827",
-  },
-  trooper: {
-    skin: "#F1C6A3", skinShade: "#D9A07E", hair: "#5A4030", hairStyle: "short",
-    top: "#C8B48A", topShade: "#AB9670", bottom: "#4B4A3C", bottomStyle: "pants", shoes: "#0E0E12",
-    hat: "trooper", hatColor: "#6B5A3A", badge: true, tie: "#3B2F22", mustache: true,
-  },
-  guard: {
-    skin: "#D9A57F", skinShade: "#B88560", hair: "#2A2420", hairStyle: "short",
-    top: "#5D6B57", topShade: "#4A5645", bottom: "#3D463A", bottomStyle: "pants", shoes: "#0E0E12",
-    hat: "police", hatColor: "#2F382C", badge: true,
-  },
-  womanA: {
-    skin: "#F3CDB0", skinShade: "#DDAA8A", hair: "#5A3A22", hairStyle: "long",
-    top: "#E58F6A", topShade: "#C9724F", bottom: "#3F5A8A", bottomStyle: "flares", shoes: "#3A2A20",
-  },
-  womanB: {
-    skin: "#EFC4A2", skinShade: "#D5A07D", hair: "#2B1C14", hairStyle: "long",
-    top: "#7FA67A", topShade: "#64895F", bottom: "#6B4A33", bottomStyle: "skirt", shoes: "#2A1A12",
-  },
-  womanC: {
-    skin: "#C98E6A", skinShade: "#A8724F", hair: "#1A120E", hairStyle: "curly",
-    top: "#F2C14E", topShade: "#D6A535", bottom: "#4A3A5A", bottomStyle: "flares", shoes: "#2A1A12",
-  },
-  womanD: {
-    skin: "#F3CDB0", skinShade: "#DDAA8A", hair: "#B98A4E", hairStyle: "bob",
-    top: "#B7C9E2", topShade: "#97ABC8", bottom: "#4C5568", bottomStyle: "pants", shoes: "#2A2A30",
-  },
-  womanE: {
-    skin: "#F3CDB0", skinShade: "#DDAA8A", hair: "#8A5A2E", hairStyle: "long",
-    top: "#C0617A", topShade: "#A04C62", bottom: "#3B4A66", bottomStyle: "flares", shoes: "#2A1A12",
-  },
-  judge: {
-    skin: "#E8B48F", skinShade: "#C98E6A", hair: "#BDB5AA", hairStyle: "bald",
-    top: "#16161C", topShade: "#0B0B10", bottom: "#16161C", bottomStyle: "robe", shoes: "#0B0B10", glasses: true,
-  },
-  celt: {
-    skin: "#EDBE9A", skinShade: "#CF9670", hair: "#8A4B22", hairStyle: "long", beard: "#A55A28",
-    top: "#4F7A5B", topShade: "#3B5F46", bottom: "#7A5A3A", bottomStyle: "pants", shoes: "#3A2618", outfit: "cloak", cape: "#7C3B2A", trim: "#D9A441",
-  },
-  villager: {
-    skin: "#EDBE9A", skinShade: "#CF9670", hair: "#4A2E1C", hairStyle: "short", beard: "#5E3A22",
-    top: "#B4763C", topShade: "#925B2A", bottom: "#5D4630", bottomStyle: "pants", shoes: "#2E1F14", outfit: "tunic", trim: "#E8D3A0",
-  },
-  roman: {
-    skin: "#E2AC82", skinShade: "#BF855E", hair: "#2E1E14", hairStyle: "none",
-    top: "#B3282A", topShade: "#8E1D1F", bottom: "#D29C74", bottomStyle: "pants", shoes: "#4A2C18", hat: "roman", outfit: "lorica",
-  },
-  saxon: {
-    skin: "#F3CDB0", skinShade: "#D9A585", hair: "#C99A4B", hairStyle: "long", beard: "#D8AC5E",
-    top: "#3E6A8C", topShade: "#2D5270", bottom: "#5D4630", bottomStyle: "pants", shoes: "#2E1F14", outfit: "cloak", cape: "#6E3150", trim: "#E0B04A",
-  },
-  viking: {
-    skin: "#EBBE9E", skinShade: "#C99573", hair: "#B5562A", hairStyle: "short", beard: "#C8642F",
-    top: "#59626E", topShade: "#434B55", bottom: "#4A3A30", bottomStyle: "pants", shoes: "#241810", hat: "viking", outfit: "mail", trim: "#B98B3E", cape: "#5B2A22",
-  },
-  craftsman: {
-    skin: "#EDBE9A", skinShade: "#CF9670", hair: "#5E3A22", hairStyle: "bald", mustache: true,
-    top: "#8E5A3C", topShade: "#74472D", bottom: "#4A4238", bottomStyle: "pants", shoes: "#2E1F14", outfit: "apron", trim: "#C99A5E",
-  },
-  king: {
-    skin: "#F0C2A0", skinShade: "#D39B77", hair: "#8A3F1E", hairStyle: "short", mustache: true,
-    top: "#B3282A", topShade: "#8E1D1F", bottom: "#4A3A30", bottomStyle: "pants", shoes: "#2A1A12", hat: "crown", outfit: "cloak", cape: "#27477F", trim: "#F4C64E",
-  },
-  knight: {
-    skin: "#E8B48F", skinShade: "#C98E6A", hair: "#3B2A20", hairStyle: "none",
-    top: "#8A94A0", topShade: "#69737F", bottom: "#5A4636", bottomStyle: "pants", shoes: "#241810", hat: "nasal", outfit: "mail", trim: "#C79A3F",
-  },
-  lord: {
-    skin: "#E8B48F", skinShade: "#C98E6A", hair: "#5A4030", hairStyle: "bob", beard: "#6B4D3A",
-    top: "#6A4A86", topShade: "#523768", bottom: "#4A3A30", bottomStyle: "pants", shoes: "#2A1A12", outfit: "cloak", cape: "#2F5E4E", trim: "#E0B04A",
-  },
-  bishop: {
-    skin: "#F1C6A3", skinShade: "#D9A07E", hair: "#C9C1B4", hairStyle: "short", beard: "#D9D3C6",
-    top: "#F4EDDD", topShade: "#D8CDB4", bottom: "#F4EDDD", bottomStyle: "robe", shoes: "#5A2A22", hat: "mitre", hatColor: "#D9A93C", outfit: "vestment", cape: "#2E7560", trim: "#F0C24E",
-  },
-  bishop2: {
-    skin: "#EDBE9A", skinShade: "#CF9670", hair: "#4A3020", hairStyle: "short",
-    top: "#F4EDDD", topShade: "#D8CDB4", bottom: "#F4EDDD", bottomStyle: "robe", shoes: "#5A2A22", hat: "mitre", hatColor: "#D9A93C", outfit: "vestment", cape: "#A32C3A", trim: "#F0C24E",
-  },
-  monk: {
-    skin: "#F1C6A3", skinShade: "#D9A07E", hair: "#6B4A30", hairStyle: "tonsure",
-    top: "#EFE6D2", topShade: "#CFC2A5", bottom: "#EFE6D2", bottomStyle: "robe", shoes: "#3A2618", outfit: "habit", trim: "#A8743C",
-  },
-  monk2: {
-    skin: "#D9A57F", skinShade: "#B88560", hair: "#2E2018", hairStyle: "tonsure", beard: "#3A2A20",
-    top: "#5D4A3E", topShade: "#48392F", bottom: "#5D4A3E", bottomStyle: "robe", shoes: "#241810", outfit: "habit", trim: "#D9C79A",
-  },
-  monk3: {
-    skin: "#F3CDB0", skinShade: "#DDAA8A", hair: "#B5662E", hairStyle: "tonsure",
-    top: "#E4D7BA", topShade: "#C3B390", bottom: "#E4D7BA", bottomStyle: "robe", shoes: "#3A2618", outfit: "habit", trim: "#7A5230",
-  },
-  hooded: {
-    skin: "#F1C6A3", skinShade: "#D9A07E", hair: "#5A4030", hairStyle: "none",
-    top: "#6E5642", topShade: "#574231", bottom: "#6E5642", bottomStyle: "robe", shoes: "#241810", hat: "hood", hatColor: "#6E5642", outfit: "habit", trim: "#D9C79A",
-  },
-  hooded2: {
-    skin: "#D9A57F", skinShade: "#B88560", hair: "#2E2018", hairStyle: "none", glasses: false,
-    top: "#3F5F78", topShade: "#30495E", bottom: "#3F5F78", bottomStyle: "robe", shoes: "#241810", hat: "hood", hatColor: "#3F5F78", outfit: "habit", trim: "#D9C79A",
-  },
-  townswoman: {
-    skin: "#F3CDB0", skinShade: "#DDAA8A", hair: "#8A5A2E", hairStyle: "bun",
-    top: "#C0617A", topShade: "#A04C62", bottom: "#C0617A", bottomStyle: "robe", shoes: "#3A2618", outfit: "habit", trim: "#F0E3C4",
-  },
-  townsman: {
-    skin: "#E8B48F", skinShade: "#C98E6A", hair: "#5A3A22", hairStyle: "bob", mustache: true,
-    top: "#D08A3C", topShade: "#AD6E2A", bottom: "#4F5B49", bottomStyle: "pants", shoes: "#2A1A12", outfit: "tunic", trim: "#5D3A1E",
-  },
-  gentleman: {
-    skin: "#F3CDB0", skinShade: "#DDAA8A", hair: "#8B7B68", hairStyle: "wig",
-    top: "#D9C08A", topShade: "#BCA26C", bottom: "#E8DCC2", bottomStyle: "pants", shoes: "#1A1412", hat: "tricorn", hatColor: "#2A2530", outfit: "coat", cape: "#8C2F3B", trim: "#E8C368",
-  },
-  gentleman2: {
-    skin: "#E8B48F", skinShade: "#C98E6A", hair: "#8B7B68", hairStyle: "wig",
-    top: "#C9B9D6", topShade: "#A996B8", bottom: "#D9CDB4", bottomStyle: "pants", shoes: "#1A1412", hat: "tricorn", hatColor: "#3A2A22", outfit: "coat", cape: "#2E5C7A", trim: "#E8C368",
-  },
-  gentleman3: {
-    skin: "#F1C6A3", skinShade: "#D9A07E", hair: "#8B7B68", hairStyle: "wig", mustache: false,
-    top: "#E7E0CF", topShade: "#C9C0A9", bottom: "#C9B78E", bottomStyle: "pants", shoes: "#1A1412", hat: "tricorn", hatColor: "#24352C", outfit: "coat", cape: "#3E6B4A", trim: "#E8C368",
-  },
-  statesman: {
-    skin: "#F3CDB0", skinShade: "#DDAA8A", hair: "#8B7B68", hairStyle: "wig",
-    top: "#E9DFC6", topShade: "#CBBE9C", bottom: "#E8DCC2", bottomStyle: "pants", shoes: "#1A1412", outfit: "coat", cape: "#24406E", trim: "#F0C24E",
-  },
-  worker: {
-    skin: "#E8B48F", skinShade: "#C98E6A", hair: "#3B2A20", hairStyle: "short", mustache: true,
-    top: "#6E7A80", topShade: "#566066", bottom: "#3F3A3A", bottomStyle: "pants", shoes: "#1A1412", hat: "cap", hatColor: "#4A4440", outfit: "apron", trim: "#8A6A48",
-  },
-  workerWoman: {
-    skin: "#F3CDB0", skinShade: "#DDAA8A", hair: "#5A3A22", hairStyle: "bun",
-    top: "#7A5A72", topShade: "#61455A", bottom: "#7A5A72", bottomStyle: "robe", shoes: "#1A1412", outfit: "habit", trim: "#D9CDB4",
-  },
-  politician: {
-    skin: "#E8B48F", skinShade: "#C98E6A", hair: "#7A7068", hairStyle: "short",
-    top: "#EEF0F2", topShade: "#CDD2D8", bottom: "#2F3542", bottomStyle: "pants", shoes: "#111",
-    jacket: { color: "#2F3542", shade: "#232833" }, tie: "#9C2A2A",
-  },
-};
+export { CAST, FANTASY, HISTORY, LOOKS, MODERN, cast, vary } from "./Characters";
+export type { Role } from "./Characters";
 
 export interface ArmPose {
   /** outward / up rotation of the upper arm, deg (0 = hanging) */
@@ -291,7 +154,10 @@ export interface PuppetProps {
   noShadow?: boolean;
 }
 
-const lerpN = (a: number, b: number, t: number) => a + (b - a) * t;
+/** [torso width, body scale] */
+const BUILDS: Record<Build, [number, number]> = {
+  average: [1, 1], slim: [0.88, 1], broad: [1.14, 1.02], heavy: [1.32, 0.98], tall: [0.96, 1.1], short: [1.08, 0.84], child: [0.94, 0.62], toddler: [1.06, 0.46],
+};
 
 export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
   const frame = useCurrentFrame();
@@ -303,12 +169,16 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
     lookAt = [0.25, 0],
     walking = false,
     walkRate = 2,
-    hold = "none",
-    holdLeft = "none",
+    hold = p.look.hold ?? "none",
+    holdLeft = p.look.holdL ?? "none",
     silhouette,
     opacity = 1,
   } = p;
   const sil = silhouette;
+  const [bw, bs] = BUILDS[look.build ?? "average"];
+  const extras = look.extras ?? [];
+  const species = look.species ?? "human";
+  const human = species === "human" || species === "elf" || species === "goblin";
   const fill = (c: string) => sil ?? c;
 
   // breathing + walk
@@ -318,7 +188,7 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
   const bob = walking ? Math.abs(Math.sin(phase)) * -6 : br * 1.6;
 
   // pose with 4-frame follow-through on the arms
-  const basePose = p.poseAt ? p.poseAt(frame) : p.pose ?? POSES.idle;
+  const basePose = p.poseAt ? p.poseAt(frame) : p.pose ?? (look.hold && hold !== "none" ? POSES.staff : POSES.idle);
   const lagPose = p.poseAt ? p.poseAt(frame - 4) : basePose;
   const pose = mixPose(basePose, lagPose, 0.45);
   const armSwing = walking ? Math.sin(phase) * 16 : breathe(frame + 20, 0.35, 1.5);
@@ -345,7 +215,7 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
   const renderArm = (side: "l" | "r") => {
     const ap = pose[side];
     const sgn = side === "l" ? 1 : -1; // svg rotation sign for outward
-    const shoulderX = side === "l" ? -60 : 60;
+    const shoulderX = (side === "l" ? -60 : 60) * bw;
     let raise = ap.raise + (side === "l" ? armSwing : -armSwing);
     let bend = ap.bend;
     const isSling = side === "l" && p.sling;
@@ -357,16 +227,18 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
       raise = 14;
       bend = 6;
     }
-    const sleeve = p.look.jacket ? p.look.jacket.color : p.look.top;
-    const sleeveShade = p.look.jacket ? p.look.jacket.shade : p.look.topShade;
+    const cloth = p.look.jacket ?? { color: p.look.top, shade: p.look.topShade };
+    const bareArm = { color: look.skin, shade: look.skinShade };
+    const upper = look.sleeves === "none" ? bareArm : cloth;
+    const lower = look.sleeves === "none" || look.sleeves === "short" ? bareArm : cloth;
     const heldHere = side === "r" ? hold : holdLeft;
     return (
       <g transform={`translate(${shoulderX} ${shoulderY + 6}) rotate(${sgn * raise})`}>
-        <rect x={-14} y={-6} width={28} height={88} rx={14} fill={fill(sleeve)} />
-        {!sil ? <rect x={sgn * 2} y={-6} width={10} height={88} rx={5} fill={sleeveShade} opacity={0.7} /> : null}
+        <rect x={-14} y={-6} width={28} height={88} rx={14} fill={fill(upper.color)} />
+        {!sil ? <rect x={sgn * 2} y={-6} width={10} height={88} rx={5} fill={upper.shade} opacity={0.7} /> : null}
         <g transform={`translate(0 78) rotate(${-sgn * bend})`}>
-          <rect x={-12} y={-6} width={24} height={80} rx={12} fill={fill(isSling ? "#F7F4EE" : sleeve)} />
-          {!sil && !isSling ? <rect x={sgn * 1} y={-6} width={9} height={80} rx={4.5} fill={sleeveShade} opacity={0.6} /> : null}
+          <rect x={-12} y={-6} width={24} height={80} rx={12} fill={fill(isSling ? "#F7F4EE" : lower.color)} />
+          {!sil && !isSling ? <rect x={sgn * 1} y={-6} width={9} height={80} rx={4.5} fill={lower.shade} opacity={0.6} /> : null}
           {isSling && !sil ? (
             <>
               <rect x={-12} y={10} width={24} height={6} fill="#E3DDD2" />
@@ -397,7 +269,7 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
 
   /* ------------------------------------------------------------- legs */
   const renderLeg = (side: "l" | "r") => {
-    const hx = side === "l" ? -24 : 24;
+    const hx = (side === "l" ? -24 : 24) * bw;
     const rot = side === "l" ? legSwing : -legSwing;
     const flare = look.bottomStyle === "flares";
     const skirt = look.bottomStyle === "skirt";
@@ -427,6 +299,8 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
     const tr = look.trim ?? "#E0B04A";
     const sy = shoulderY;
     if (!look.outfit) return null;
+    const extra = extraOutfit(look, sy, hipY);
+    if (extra) return sil ? (["dress", "gown", "raincoat", "plate", "chefJacket"].includes(look.outfit) ? hem(sil, look.outfit === "gown" ? 108 : 82, look.outfit === "gown" ? -12 : -88) : null) : extra;
     if (sil) return look.outfit === "vestment" || look.outfit === "habit" ? null : hem(sil);
     const belt = (c = "#5A3A22", b = "#E0B04A") => (
       <g>
@@ -519,6 +393,25 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
             <path d={`M -56 ${hipY - 4} L 56 ${hipY - 4}`} stroke="#4A2C18" strokeWidth={9} />
           </g>
         );
+      case "kilt":
+        return (
+          <g>
+            <path d={`M -57 ${hipY - 10} L 57 ${hipY - 10} L 70 -96 Q 0 -84 -70 -96 Z`} fill="#F7F0DF" />
+            <path d={`M 20 ${hipY - 10} L 57 ${hipY - 10} L 70 -96 Q 50 -90 28 -89 Z`} fill="#D8CDB2" />
+            <path d={`M -14 ${hipY} L 14 ${hipY} L 22 -90 L -8 -89 Z`} fill={look.collar ? tr : "#E8DEC6"} />
+            <path d={`M -58 ${hipY - 14} L 58 ${hipY - 14} L 59 ${hipY + 2} L -59 ${hipY + 2} Z`} fill={tr} />
+            {look.collar ? (
+              <g>
+                <path d={`M -62 ${sy} Q 0 ${sy - 20} 62 ${sy} Q 48 ${sy + 66} 0 ${sy + 68} Q -48 ${sy + 66} -62 ${sy} Z`} fill={tr} />
+                <path d={`M -52 ${sy} Q 0 ${sy - 16} 52 ${sy} Q 38 ${sy + 48} 0 ${sy + 50} Q -38 ${sy + 48} -52 ${sy} Z`} fill={look.collar} />
+                <path d={`M -40 ${sy - 2} Q 0 ${sy - 14} 40 ${sy - 2} Q 28 ${sy + 30} 0 ${sy + 32} Q -28 ${sy + 30} -40 ${sy - 2} Z`} fill="#C0392B" />
+                <path d={`M -28 ${sy - 4} Q 0 ${sy - 14} 28 ${sy - 4} Q 18 ${sy + 14} 0 ${sy + 15} Q -18 ${sy + 14} -28 ${sy - 4} Z`} fill={tr} />
+              </g>
+            ) : (
+              <path d={`M -26 ${sy + 46} Q -14 ${sy + 56} -4 ${sy + 48} M 26 ${sy + 46} Q 14 ${sy + 56} 4 ${sy + 48}`} stroke={look.skinShade} strokeWidth={5} fill="none" strokeLinecap="round" />
+            )}
+          </g>
+        );
       case "coat":
         return (
           <g>
@@ -534,7 +427,7 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
     }
   };
   const torso = (
-    <g transform={`translate(0 ${hipY}) scale(1 ${1 + br * 0.008}) translate(0 ${-hipY})`}>
+    <g transform={`translate(0 ${hipY}) scale(${bw} ${1 + br * 0.008}) translate(0 ${-hipY})`}>
       {robe ? (
         <path d={`M -70 ${shoulderY} L 70 ${shoulderY} L 92 -14 L -92 -14 Z`} fill={fill(look.top)} />
       ) : null}
@@ -565,6 +458,7 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
         </g>
       ) : null}
       {outfit()}
+      {!sil ? <BodyExtras list={extras.filter((x) => x !== "scarf")} sy={shoulderY} hy={hipY} look={look} /> : null}
       {robe && !sil && !look.outfit ? <path d={`M -14 ${shoulderY - 4} L 14 ${shoulderY - 4} L 0 ${shoulderY + 30} Z`} fill="#F2F2F2" /> : null}
       {/* sling strap */}
       {p.sling && !sil ? <path d={`M -14 ${shoulderY - 8} L 40 ${shoulderY - 4} L -30 ${shoulderY + 120} L -64 ${shoulderY + 112} Z`} fill="#F7F4EE" opacity={0.92} /> : null}
@@ -580,12 +474,14 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
     neutral: 0, smile: -4, smirk: 6, grin: -6, shock: -14, worried: -18, angry: 20, sad: -16, focused: 10, sing: -12, shout: 22, squint: 14,
   };
   const ba = browAngle[expression];
+  const lip = look.lips ?? (species === "robot" ? "#6FE0E8" : "#5A2A22");
   const mouth = () => {
+    if (look.faceMask) return null;
     const m = fo;
     const open = talk;
     switch (expression) {
       case "smile":
-        return <path d={`M ${m - 15} 24 Q ${m} ${38 + open * 8} ${m + 15} 24`} stroke="#5A2A22" strokeWidth={4.5} fill={open > 0.2 ? "#7A2E2E" : "none"} strokeLinecap="round" />;
+        return <path d={`M ${m - 15} 24 Q ${m} ${38 + open * 8} ${m + 15} 24`} stroke={lip} strokeWidth={4.5} fill={open > 0.2 ? "#7A2E2E" : "none"} strokeLinecap="round" />;
       case "grin":
         return (
           <g>
@@ -594,11 +490,11 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
           </g>
         );
       case "smirk":
-        return <path d={`M ${m - 14} 28 Q ${m + 2} 32 ${m + 16} 20`} stroke="#5A2A22" strokeWidth={4.5} fill="none" strokeLinecap="round" />;
+        return <path d={`M ${m - 14} 28 Q ${m + 2} 32 ${m + 16} 20`} stroke={lip} strokeWidth={4.5} fill="none" strokeLinecap="round" />;
       case "shock":
         return <ellipse cx={m} cy={30} rx={9} ry={12 + open * 3} fill="#5A1E1E" />;
       case "worried":
-        return <path d={`M ${m - 12} 30 Q ${m - 6} 25 ${m} 30 Q ${m + 6} 35 ${m + 12} 29`} stroke="#5A2A22" strokeWidth={4} fill="none" strokeLinecap="round" />;
+        return <path d={`M ${m - 12} 30 Q ${m - 6} 25 ${m} 30 Q ${m + 6} 35 ${m + 12} 29`} stroke={lip} strokeWidth={4} fill="none" strokeLinecap="round" />;
       case "sing":
         return (
           <g>
@@ -614,16 +510,16 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
           </g>
         );
       case "squint":
-        return <path d={`M ${m - 16} 32 Q ${m} 22 ${m + 16} 31 L ${m + 14} 35 Q ${m} 28 ${m - 14} 36 Z`} fill="#FFFFFF" stroke="#5A2A22" strokeWidth={3} strokeLinejoin="round" />;
+        return <path d={`M ${m - 16} 32 Q ${m} 22 ${m + 16} 31 L ${m + 14} 35 Q ${m} 28 ${m - 14} 36 Z`} fill="#FFFFFF" stroke={lip} strokeWidth={3} strokeLinejoin="round" />;
       case "angry":
-        return <path d={`M ${m - 13} 32 Q ${m} 24 ${m + 13} 32`} stroke="#5A2A22" strokeWidth={4.5} fill="none" strokeLinecap="round" />;
+        return <path d={`M ${m - 13} 32 Q ${m} 24 ${m + 13} 32`} stroke={lip} strokeWidth={4.5} fill="none" strokeLinecap="round" />;
       case "sad":
-        return <path d={`M ${m - 13} 33 Q ${m} 24 ${m + 13} 33`} stroke="#5A2A22" strokeWidth={4} fill="none" strokeLinecap="round" />;
+        return <path d={`M ${m - 13} 33 Q ${m} 24 ${m + 13} 33`} stroke={lip} strokeWidth={4} fill="none" strokeLinecap="round" />;
       default:
         return open > 0.05 ? (
           <ellipse cx={m} cy={28} rx={11} ry={2 + open * 9} fill="#6A2828" />
         ) : (
-          <path d={`M ${m - 11} 28 Q ${m} 31 ${m + 11} 28`} stroke="#5A2A22" strokeWidth={4} fill="none" strokeLinecap="round" />
+          <path d={`M ${m - 11} 28 Q ${m} 31 ${m + 11} 28`} stroke={lip} strokeWidth={4} fill="none" strokeLinecap="round" />
         );
     }
   };
@@ -651,7 +547,7 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
           </g>
         );
       default:
-        return null;
+        return extraHairBack(look.hairStyle, look.hair);
     }
   };
 
@@ -682,7 +578,7 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
         return (
           <g>
             <path d="M -52 -16 Q -58 -60 -18 -66 Q 20 -78 48 -52 Q 60 -36 54 -12 Q 44 -38 16 -40 Q -10 -30 -30 -44 Q -40 -30 -52 -16 Z" fill={look.hair} />
-            <path d="M -18 -66 Q 22 -82 48 -52 Q 30 -62 6 -60 Z" fill="#5A3A28" />
+            <path d="M -18 -66 Q 22 -82 48 -52 Q 30 -62 6 -60 Z" fill={shade(look.hair, 1.5)} />
           </g>
         );
       case "long":
@@ -711,11 +607,12 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
           </g>
         );
       default:
-        return null;
+        return extraHairFront(look.hairStyle, look.hair);
     }
   };
 
   const hat = () => {
+    const f = (c: string) => c;
     if (!look.hat || look.hat === "none" || sil) return null;
     const hc = look.hatColor ?? "#1B2640";
     const face = "M 5 -44 A 41 50 0 1 0 5.1 -44 Z";
@@ -804,6 +701,109 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
             <path d="M 20 -76 Q 58 -66 62 0 Q 66 60 50 82 L 34 82 Q 56 40 50 -4 Q 46 -56 20 -76 Z" fill="#000" opacity={0.16} />
           </g>
         );
+      case "nemes":
+        return (
+          <g>
+            <path fillRule="evenodd" d={`M -54 -24 Q -62 -78 0 -84 Q 62 -78 54 -24 L 84 66 Q 70 92 40 88 L 46 20 Q 54 -10 44 -30 Q 0 -48 -44 -30 Q -54 -10 -46 20 L -40 88 Q -70 92 -84 66 Z`} fill="#F4C64E" />
+            {[-6, 14, 34, 54, 74].map((y, i) => <path key={y} d={`M ${-57 - i * 6} ${y - 6} L ${-49 + i * 1.5} ${y - 6} L ${-48 + i * 1.6} ${y + 4} L ${-60 - i * 6} ${y + 4} Z M ${57 + i * 6} ${y - 6} L ${49 - i * 1.5} ${y - 6} L ${48 - i * 1.6} ${y + 4} L ${60 + i * 6} ${y + 4} Z`} fill="#2B5FA8" />)}
+            {[-38, -19, 0, 19, 38].map((x) => <path key={x} d={`M ${x - 5} ${-80 + Math.abs(x) * 0.32} L ${x + 5} ${-80 + Math.abs(x) * 0.32} L ${x * 1.1 + 5} -46 L ${x * 1.1 - 5} -46 Z`} fill="#2B5FA8" />)}
+            <path d="M -54 -26 Q 0 -52 54 -26 L 54 -38 Q 0 -64 -54 -38 Z" fill="#FFE08A" />
+            <path d="M -3 -50 Q -16 -74 0 -92 Q 18 -96 14 -80 Q 4 -72 9 -50 Z" fill="#E0A52E" />
+            <circle cx={6} cy={-86} r={3} fill="#C0392B" />
+            <path d="M -7 54 L 13 54 L 10 96 Q 3 102 -4 96 Z" fill="#2B5FA8" />
+            <path d="M -6 64 H 12 M -5 76 H 11 M -4 88 H 10" stroke="#F4C64E" strokeWidth={4} />
+          </g>
+        );
+      case "turban":
+        return (
+          <g>
+            <path d="M -60 -22 Q -76 -74 -26 -94 Q 6 -110 36 -92 Q 78 -72 60 -22 Q 0 -46 -60 -22 Z" fill={hc} />
+            <path d="M -58 -28 Q -10 -70 52 -82 M -64 -48 Q -20 -84 22 -98 M -30 -34 Q 20 -54 64 -54" stroke="#000" strokeOpacity={0.16} strokeWidth={6} fill="none" strokeLinecap="round" />
+            <path d="M 26 -96 Q 78 -72 60 -22 Q 44 -30 28 -33 Q 50 -62 26 -96 Z" fill="#000" opacity={0.1} />
+            {look.badge ? (
+              <g>
+                <path d="M 2 -78 Q -14 -132 8 -150 Q 24 -120 12 -78 Z" fill="#2F7A8C" />
+                <circle cx={6} cy={-66} r={15} fill="#F4C64E" />
+                <circle cx={6} cy={-66} r={8} fill="#C0392B" />
+              </g>
+            ) : null}
+          </g>
+        );
+      case "pith":
+        return (
+          <g>
+            <path d="M -48 -40 Q -50 -98 0 -102 Q 50 -98 48 -40 Z" fill={hc} />
+            <path d="M 12 -101 Q 50 -96 48 -40 L 26 -44 Q 34 -76 12 -101 Z" fill="#000" opacity={0.12} />
+            <path d="M -49 -54 Q 0 -70 49 -54 L 48 -40 Q 0 -56 -48 -40 Z" fill="#A8855A" />
+            <path d="M -84 -28 Q 0 -66 84 -28 Q 40 -40 0 -40 Q -40 -40 -84 -28 Z" fill={hc} />
+            <circle cx={0} cy={-103} r={7} fill="#D8C79E" />
+          </g>
+        );
+      case "cloth":
+        return (
+          <g>
+            <path d="M -54 -20 Q -58 -78 0 -82 Q 58 -78 54 -20 Q 0 -46 -54 -20 Z" fill={hc} />
+            <path d="M -52 -26 L -70 40 Q -56 52 -44 40 L -46 -14 Z" fill={hc} />
+            <path d="M 16 -80 Q 58 -72 54 -20 Q 40 -28 26 -31 Q 40 -56 16 -80 Z" fill="#000" opacity={0.12} />
+            <path d="M -54 -20 Q 0 -46 54 -20 L 54 -32 Q 0 -58 -54 -32 Z" fill={look.trim ?? "#2F7A8C"} />
+          </g>
+        );
+      case "laurel":
+        return (
+          <g>
+            <path d="M -52 -30 Q 0 -56 52 -30" stroke="#C8922A" strokeWidth={9} fill="none" />
+            {[-1, 1].map((k) => [0, 1, 2, 3].map((i) => <ellipse key={`${k}${i}`} cx={k * (52 - i * 13)} cy={-36 - i * 7} rx={16} ry={7.5} fill={i % 2 ? "#F4C64E" : "#D9A52E"} transform={`rotate(${k * (58 - i * 14)} ${k * (52 - i * 13)} ${-36 - i * 7})`} />))}
+          </g>
+        );
+      case "stepCrown":
+        return (
+          <g>
+            <circle cx={0} cy={-128} r={30} fill="#C8344A" /><path d="M 8 -157 A 30 30 0 0 1 8 -99 Q 26 -128 8 -157 Z" fill="#93203A" />
+            <path d="M -28 -136 Q 0 -122 28 -136" stroke="#F4C64E" strokeWidth={4} fill="none" />
+            <path d="M -56 -24 V -72 H -46 V -86 H -32 V -72 H -22 V -84 H -12 V -98 H 12 V -84 H 22 V -72 H 32 V -86 H 46 V -72 H 56 V -24 Q 0 -46 -56 -24 Z" fill="#F4C64E" />
+            <path d="M 32 -86 H 46 V -72 H 56 V -24 Q 46 -28 32 -31 Z" fill="#D69F2C" />
+            <path d="M -56 -36 Q 0 -58 56 -36 V -24 Q 0 -46 -56 -24 Z" fill="#FBE08A" />
+            <circle cx={0} cy={-66} r={8} fill="#2F8FB0" /><circle cx={-36} cy={-58} r={6} fill="#C8344A" /><circle cx={36} cy={-58} r={6} fill="#C8344A" />
+          </g>
+        );
+      case "gladiator":
+        return (
+          <g>
+            <path d="M -14 -84 Q -20 -150 40 -146 Q 96 -132 88 -58 Q 58 -100 10 -88 Z" fill={f(look.hatColor ?? "#C8344A")} />
+            <path d="M -60 -8 Q -66 -92 0 -98 Q 66 -92 60 -8 Q 0 -40 -60 -8 Z" fill={f("#D9A441")} /><path d="M 16 -97 Q 66 -88 60 -8 Q 46 -16 30 -20 Q 44 -70 16 -97 Z" fill={f("#B07E2A")} />
+            <path d="M -90 -2 Q 0 -54 90 -2 Q 0 -26 -90 -2 Z" fill={f("#F0C868")} /><path d="M -6 -100 H 6 V -32 H -6 Z" fill={f("#F0C868")} />
+          </g>
+        );
+      case "lion":
+        return (
+          <g>
+            <path d="M -70 46 Q -106 -40 -62 -92 Q 0 -138 62 -92 Q 106 -40 70 46 Q 66 -26 0 -34 Q -66 -26 -70 46 Z" fill={f("#A8642A")} />
+            <circle cx={-46} cy={-100} r={16} fill={f("#D99A4A")} /><circle cx={46} cy={-100} r={16} fill={f("#D99A4A")} />
+            <path d="M -50 -44 Q -56 -112 0 -114 Q 56 -112 50 -44 Q 0 -58 -50 -44 Z" fill={f("#E8B05C")} />
+            <ellipse cx={0} cy={-62} rx={26} ry={16} fill={f("#F6D9A0")} /><path d="M -11 -74 H 11 L 0 -62 Z" fill={f("#4A2A1A")} />
+            {[-24, 24].map((x) => <path key={x} d={`M ${x - 9} -86 q 9 7 18 0`} stroke={f("#4A2A1A")} strokeWidth={4} fill="none" strokeLinecap="round" />)}
+            {[-34, -18, 18, 34].map((x) => <path key={x} d={`M ${x - 6} -49 h 12 l -6 17 Z`} fill={f("#fff")} />)}
+          </g>
+        );
+      case "feather":
+        return (
+          <g>
+            {[-64, -48, -32, -16, 0, 16, 32, 48, 64].map((a, i) => <g key={a} transform={`rotate(${a} 0 -30)`}><path d="M -13 -50 Q -20 -130 0 -168 Q 20 -130 13 -50 Z" fill={f(i % 2 ? (look.hatColor ?? "#2FA06A") : "#1F7A5A")} /><path d="M 0 -56 V -140" stroke={f("#fff")} strokeOpacity={0.35} strokeWidth={3} /><circle cx={0} cy={-150} r={7} fill={f("#F4C64E")} /></g>)}
+            <path d="M -60 -22 Q -64 -74 0 -78 Q 64 -74 60 -22 Q 0 -46 -60 -22 Z" fill={f("#E8D8A8")} /><path d="M -60 -22 Q 0 -46 60 -22 L 58 -38 Q 0 -60 -58 -38 Z" fill={f("#C8344A")} />
+            <rect x={-20} y={-84} width={40} height={36} rx={9} fill={f("#3FBF9A")} /><path d="M -11 -70 h 7 M 4 -70 h 7 M -8 -58 h 16" stroke={f("#165A48")} strokeWidth={5} strokeLinecap="round" />
+            {[-46, 46].map((x) => <circle key={x} cx={x} cy={-50} r={9} fill={f("#3FBF9A")} />)}
+          </g>
+        );
+      case "snake":
+        return (
+          <g>
+            <path d="M -66 24 Q -84 -60 -46 -92 Q 0 -120 46 -92 Q 84 -60 66 24 Q 58 -26 0 -32 Q -58 -26 -66 24 Z" fill={f("#3E8E4A")} />
+            <path d="M -58 -40 Q -60 -118 0 -128 Q 60 -118 58 -40 Q 0 -66 -58 -40 Z" fill={f("#5EB45E")} /><path d="M -58 -40 Q 0 -66 58 -40 L 54 -52 Q 0 -78 -54 -52 Z" fill={f("#F2E3B0")} />
+            {[-28, 28].map((x) => <g key={x}><circle cx={x} cy={-92} r={13} fill={f("#FFE27A")} /><path d={`M ${x} -102 v 20`} stroke={f("#1C2A1C")} strokeWidth={6} strokeLinecap="round" /></g>)}
+            {[-40, 40].map((x) => <path key={x} d={`M ${x - 7} -50 h 14 l -7 24 Z`} fill={f("#fff")} />)}
+            {[-18, 0, 18].map((x) => <path key={x} d={`M ${x} -122 l 8 9 l -8 9 l -8 -9 Z`} fill={f("#2C6A38")} />)}
+          </g>
+        );
       case "cap":
         return (
           <g>
@@ -811,8 +811,10 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
             <path d="M -52 -36 Q 0 -54 66 -40 Q 78 -34 60 -30 Q 0 -44 -52 -36 Z" fill="#000" opacity={0.45} />
           </g>
         );
-      default:
-        break;
+      default: {
+        const extra = extraHat(look);
+        if (extra) return extra;
+      }
     }
     if (look.hat === "police")
       return (
@@ -836,14 +838,15 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
 
   const headTilt = p.headTilt ?? 0;
   const head = (
-    <g transform={`translate(0 ${-402 + bob * 0.4}) rotate(${headTilt + breathe(frame + 30, 0.2, 1.2)})`}>
+    <g transform={`translate(0 ${-330 * bs - 72 + bob * 0.4}) rotate(${headTilt + breathe(frame + 30, 0.2, 1.2)})`}>
       {hairBack()}
+      {species !== "human" ? <SpeciesBack sp={species} c={fill(look.skin)} d={fill(look.skinShade)} /> : null}
       {/* ears */}
-      <ellipse cx={-50} cy={2} rx={9} ry={13} fill={fill(look.skinShade)} />
-      <ellipse cx={50} cy={2} rx={9} ry={13} fill={fill(look.skinShade)} />
+      {human ? <><ellipse cx={-50} cy={2} rx={9} ry={13} fill={fill(look.skinShade)} /><ellipse cx={50} cy={2} rx={9} ry={13} fill={fill(look.skinShade)} /></> : null}
       {/* face */}
-      <ellipse cx={0} cy={0} rx={50} ry={57} fill={fill(look.skin)} />
-      {!sil ? <path d="M 24 -50 A 50 57 0 0 1 24 50 A 66 66 0 0 0 24 -50 Z" fill={look.skinShade} opacity={0.55} /> : null}
+      {species === "robot" || species === "alien" || species === "skeleton"
+        ? sil ? <ellipse rx={54} ry={58} fill={sil} /> : <SpeciesFace sp={species} c={look.skin} d={look.skinShade} x={fo} />
+        : <FaceBase shape={look.face} skin={look.skin} skinShade={look.skinShade} flat={sil} />}
       {!sil ? (
         <>
           {p.mask === "ski" ? (
@@ -852,29 +855,39 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
               <rect x={-36} y={-18} width={72} height={24} rx={12} fill={look.skin} />
             </g>
           ) : null}
-          {look.beard ? <path d="M -49.5 2 Q -55 62 0 88 Q 55 62 49.5 2 Q 42 20 24 17 Q 5 9 -14 17 Q -38 20 -49.5 2 Z" fill={look.beard} /> : null}
+          <SpeciesMuzzle sp={species} c={look.skin} d={look.skinShade} x={fo} />
+          <FaceExtras under list={extras} x={fo} look={look} />
+          {look.beard && look.beardStyle === "goatee" ? <path d={`M ${fo - 17} 38 Q ${fo} 32 ${fo + 17} 38 Q ${fo + 14} 72 ${fo} 86 Q ${fo - 14} 72 ${fo - 17} 38 Z`} fill={look.beard} /> : null}
+          {look.beard && look.beardStyle === "long" ? <path d="M -49.5 2 Q -62 84 -30 118 Q -14 146 0 158 Q 14 146 30 118 Q 62 84 49.5 2 Q 42 20 24 17 Q 5 9 -14 17 Q -38 20 -49.5 2 Z" fill={look.beard} /> : null}
+          {look.beard && look.beardStyle === "long" ? <path d="M -22 60 Q -18 100 -6 126 M 22 60 Q 18 100 6 126" stroke="#000" strokeOpacity={0.1} strokeWidth={6} fill="none" strokeLinecap="round" /> : null}
+          {look.beard && look.beardStyle !== "goatee" && look.beardStyle !== "long" ? <path d="M -49.5 2 Q -55 62 0 88 Q 55 62 49.5 2 Q 42 20 24 17 Q 5 9 -14 17 Q -38 20 -49.5 2 Z" fill={look.beard} /> : null}
           {/* eyes */}
           {[-1, 1].map((s) => (
-            <g key={s} transform={`translate(${s * 19 + fo} -6) scale(1 ${blink * eyeOpen})`}>
-              <ellipse cx={0} cy={0} rx={11.5} ry={13.5} fill="#FFFFFF" />
-              <circle cx={px} cy={py} r={pupilR} fill="#1E1A1A" />
-              <circle cx={px + 2.4} cy={py - 2.6} r={2} fill="#FFFFFF" />
+            <g key={s} transform={`translate(${s * (species === "frog" ? 22 : 19) + fo} ${-6 + eyeShift(species)}) scale(1 ${blink * eyeOpen})`}>
+              <ellipse cx={0} cy={0} rx={species === "alien" ? 19 : 11.5} ry={species === "alien" ? 24 : 13.5} fill={species === "alien" ? "#1E1A2A" : species === "robot" ? "#A8F4FA" : "#FFFFFF"} transform={species === "alien" ? `rotate(${s * 18})` : undefined} />
+              {species === "alien" ? null : <circle cx={px} cy={py} r={pupilR} fill="#1E1A1A" />}
+              <circle cx={px + 2.4} cy={py - (species === "alien" ? 9 : 2.6)} r={species === "alien" ? 5 : 2} fill="#FFFFFF" />
+              {look.lashes ? <path d={`M ${s * 9} -10 L ${s * 18} -17 M ${s * 11} -5 L ${s * 20} -9`} stroke="#1E1A1A" strokeWidth={3} strokeLinecap="round" /> : null}
             </g>
           ))}
           {/* brows */}
           {[-1, 1].map((s) => (
             <path
               key={`b${s}`}
-              d={`M ${s * 19 + fo - 12} -26 L ${s * 19 + fo + 12} -26`}
+              d={`M ${s * 19 + fo - 12} ${-26 + eyeShift(species)} L ${s * 19 + fo + 12} ${-26 + eyeShift(species)}`}
               stroke={look.hairStyle === "bald" ? "#8A8078" : look.hairStyle === "wig" ? "#8B7B68" : look.hair}
-              strokeWidth={5}
+              strokeWidth={look.lashes ? 3.6 : 5}
+              opacity={species === "alien" ? 0 : 1}
               strokeLinecap="round"
-              transform={`rotate(${s * -ba} ${s * 19 + fo} -26) translate(0 ${expression === "shock" ? -6 : 0})`}
+              transform={`rotate(${s * -ba} ${s * 19 + fo} ${-26 + eyeShift(species)}) translate(0 ${expression === "shock" ? -6 : 0})`}
             />
           ))}
           {/* nose */}
-          <path d={`M ${fo + 2} 2 Q ${fo + 9} 13 ${fo + 1} 15`} stroke={look.skinShade} strokeWidth={4} fill="none" strokeLinecap="round" />
-          {look.mustache ? <path d={`M ${fo - 16} 20 Q ${fo} 12 ${fo + 16} 20 Q ${fo} 24 ${fo - 16} 20 Z`} fill={look.hair} /> : null}
+          {human ? <Nose kind={look.nose} x={fo} c={look.skinShade} /> : null}
+          {look.faceMask ? <path d="M -51 4 Q 5 -8 51 4 Q 50 50 0 60 Q -50 50 -51 4 Z" fill={look.faceMask} /> : null}
+          {look.mustache && look.mustacheStyle === "handlebar" ? <path d={`M ${fo} 17 Q ${fo + 14} 12 ${fo + 22} 20 Q ${fo + 32} 22 ${fo + 31} 9 Q ${fo + 41} 28 ${fo + 22} 29 Q ${fo + 8} 28 ${fo} 21 Q ${fo - 8} 28 ${fo - 22} 29 Q ${fo - 41} 28 ${fo - 31} 9 Q ${fo - 32} 22 ${fo - 22} 20 Q ${fo - 14} 12 ${fo} 17 Z`} fill={look.hair} /> : null}
+          {look.mustache && look.mustacheStyle === "walrus" ? <path d={`M ${fo} 13 Q ${fo + 24} 12 ${fo + 28} 36 Q ${fo + 14} 27 ${fo} 27 Q ${fo - 14} 27 ${fo - 28} 36 Q ${fo - 24} 12 ${fo} 13 Z`} fill={look.hair} /> : null}
+          {look.mustache && !["handlebar", "walrus"].includes(look.mustacheStyle ?? "") ? <path d={`M ${fo - 16} 20 Q ${fo} 12 ${fo + 16} 20 Q ${fo} 24 ${fo - 16} 20 Z`} fill={look.hair} /> : null}
           {mouth()}
           {p.blush || expression === "smile" || expression === "grin" ? (
             <>
@@ -884,8 +897,9 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
           ) : null}
           {look.glasses ? (
             <g stroke="#2A2A2A" strokeWidth={3} fill="none">
-              <rect x={fo - 33} y={-19} width={26} height={22} rx={6} />
-              <rect x={fo + 7} y={-19} width={26} height={22} rx={6} />
+              {look.glassesStyle === "round" ? <><circle cx={fo - 20} cy={-7} r={15} /><circle cx={fo + 20} cy={-7} r={15} /></>
+                : look.glassesStyle === "cat" ? <><path d={`M ${fo - 40} -24 L ${fo - 10} -18 Q ${fo - 7} 4 ${fo - 21} 5 Q ${fo - 34} 4 ${fo - 40} -24 Z M ${fo + 40} -24 L ${fo + 10} -18 Q ${fo + 7} 4 ${fo + 21} 5 Q ${fo + 34} 4 ${fo + 40} -24 Z`} /></>
+                : <><rect x={fo - 33} y={-19} width={26} height={22} rx={6} /><rect x={fo + 7} y={-19} width={26} height={22} rx={6} /></>}
               <path d={`M ${fo - 7} -9 L ${fo + 7} -9`} />
             </g>
           ) : null}
@@ -899,6 +913,7 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
       ) : null}
       {hairFront()}
       {hat()}
+      {!sil ? <FaceExtras list={extras} x={fo} look={look} /> : null}
       {p.sweat && !sil ? (
         <path
           d="M 0 0 Q 7 10 0 16 Q -7 10 0 0 Z"
@@ -922,21 +937,25 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
       transform={`translate(${p.x} ${p.y}) scale(${sx} ${scale * (p.squash ?? 1)}) rotate(${(p.tilt ?? 0) + lean})`}
       opacity={opacity}
     >
-      {p.noShadow ? null : <ellipse cx={0} cy={2} rx={78} ry={13} fill="#000" opacity={sil ? 0.12 : 0.28} />}
+      {p.noShadow ? null : <ellipse cx={0} cy={2} rx={78 * bs * bw} ry={13} fill="#000" opacity={sil ? 0.12 : 0.28} />}
       <g transform={`translate(0 ${bob})`}>
-        {look.cape && look.outfit !== "vestment" && look.outfit !== "coat" ? (
-          <path d={`M -60 ${shoulderY} L 60 ${shoulderY} L ${96 + (walking ? 8 : 3) * Math.sin(frame * 0.09)} -40 Q 0 -20 ${-96 + (walking ? 8 : 3) * Math.sin(frame * 0.09 + 1)} -40 Z`} fill={fill(look.cape)} />
+        <g transform={`scale(${bs})`}>
+        {!sil ? <BackExtras list={extras} sy={shoulderY} hy={hipY} frame={frame} /> : null}
+        {look.cape && !["vestment", "coat", "poncho", "plate"].includes(look.outfit ?? "") ? (
+          <path transform={`scale(${bw} 1)`} d={`M -60 ${shoulderY} L 60 ${shoulderY} L ${96 + (walking ? 8 : 3) * Math.sin(frame * 0.09)} -40 Q 0 -20 ${-96 + (walking ? 8 : 3) * Math.sin(frame * 0.09 + 1)} -40 Z`} fill={fill(look.cape)} />
         ) : null}
         {renderArm("l")}
         {renderLeg("l")}
         {renderLeg("r")}
         {look.bottomStyle === "skirt" ? (
-          <path d={`M -54 ${hipY - 14} L 54 ${hipY - 14} L 70 ${hipY + 84} L -70 ${hipY + 84} Z`} fill={fill(look.bottom)} />
+          <path transform={`scale(${bw} 1)`} d={`M -54 ${hipY - 14} L 54 ${hipY - 14} L 70 ${hipY + 84} L -70 ${hipY + 84} Z`} fill={fill(look.bottom)} />
         ) : null}
         {torso}
         <rect x={-12} y={shoulderY - 22} width={24} height={26} fill={fill(look.skinShade)} />
+        {extras.includes("scarf") && !sil ? <BodyExtras list={["scarf"]} sy={shoulderY} hy={hipY} look={look} /> : null}
+        </g>
         {head}
-        {renderArm("r")}
+        <g transform={`scale(${bs})`}>{renderArm("r")}</g>
       </g>
     </g>
   );
@@ -946,6 +965,42 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
 function renderHeld(h: Hold, sil?: string, up = 0, frame = 0) {
   const f = (c: string) => sil ?? c;
   switch (h) {
+    case "jug":
+      return (
+        <g transform={`rotate(${up})`}>
+          <path d="M -16 -70 H 16 L 12 -52 Q 46 -34 40 8 Q 34 50 0 52 Q -34 50 -40 8 Q -46 -34 -12 -52 Z" fill={f("#C4703E")} />
+          {!sil ? <path d="M 16 -70 L 12 -52 Q 46 -34 40 8 Q 34 50 0 52 Q 24 10 6 -50 Z" fill="#984E26" /> : null}
+          {!sil ? <path d="M -39 -4 Q 0 12 40 -4 L 40 8 Q 0 24 -40 8 Z" fill="#F0D9A8" /> : null}
+        </g>
+      );
+    case "mug":
+      return (
+        <g transform={`rotate(${up})`}>
+          <path d="M 28 -34 Q 62 -34 58 0 Q 54 26 28 22" stroke={f("#A8653A")} strokeWidth={11} fill="none" />
+          <path d="M -32 -48 H 34 L 28 42 H -26 Z" fill={f("#C4803E")} />
+          {!sil ? <path d="M 10 -48 H 34 L 28 42 H 8 Z" fill="#9C5E2A" /> : null}
+          {!sil ? <path d="M -40 -46 Q -40 -70 -18 -66 Q -8 -84 12 -70 Q 36 -78 42 -50 Q 34 -36 22 -42 L 18 -20 Q 10 -12 6 -22 L 4 -42 Q -30 -34 -40 -46 Z" fill="#FFF6E0" /> : null}
+        </g>
+      );
+    case "beef":
+      return (
+        <g transform={`rotate(${up + 14})`}>
+          <rect x={-9} y={-34} width={18} height={76} rx={9} fill={f("#F6EDD8")} />
+          <circle cx={-8} cy={42} r={12} fill={f("#F6EDD8")} />
+          <circle cx={8} cy={42} r={12} fill={f("#F6EDD8")} />
+          <path d="M -26 -24 Q -66 -70 -40 -120 Q -10 -152 30 -128 Q 66 -92 30 -30 Q 4 -4 -26 -24 Z" fill={f("#A4502C")} />
+          {!sil ? <path d="M 12 -138 Q 66 -120 30 -30 Q 16 -12 0 -14 Q 40 -70 12 -138 Z" fill="#7C3818" /> : null}
+          {!sil ? <path d="M -34 -100 Q -26 -122 -6 -124" stroke="#E08A5A" strokeWidth={9} fill="none" strokeLinecap="round" /> : null}
+        </g>
+      );
+    case "brush":
+      return (
+        <g transform={`rotate(${up + 20})`}>
+          <rect x={-6} y={-60} width={12} height={90} rx={6} fill={f("#8A5F3A")} />
+          <path d="M -13 -58 H 13 L 8 -104 Q 0 -118 -8 -104 Z" fill={f("#C0392B")} />
+          <rect x={-13} y={-66} width={26} height={12} fill={f("#5A3A22")} />
+        </g>
+      );
     case "spear":
       return (
         <g transform={`rotate(${up})`}>
@@ -1093,7 +1148,7 @@ function renderHeld(h: Hold, sil?: string, up = 0, frame = 0) {
       );
     case "books":
       return (
-        <g transform="translate(-40 -26)">
+        <g transform={`rotate(${up}) translate(-40 -26)`}>
           <rect x={0} y={0} width={86} height={18} rx={3} fill={f("#8C2F2B")} />
           <rect x={6} y={-16} width={78} height={17} rx={3} fill={f("#2F4E7A")} />
           <rect x={-2} y={-32} width={84} height={17} rx={3} fill={f("#C9A36B")} />
@@ -1101,10 +1156,10 @@ function renderHeld(h: Hold, sil?: string, up = 0, frame = 0) {
         </g>
       );
     case "binder":
-      return <rect x={-26} y={-10} width={52} height={64} rx={4} fill={f("#2F4E7A")} />;
+      return <g transform={`rotate(${up - 6})`}><rect x={-30} y={-46} width={60} height={74} rx={5} fill={f("#2F4E7A")} /><rect x={-30} y={-46} width={12} height={74} rx={4} fill={f("#223A5E")} /><rect x={-8} y={-32} width={28} height={14} rx={2} fill={f("#F4F0E6")} /></g>;
     case "briefcase":
       return (
-        <g transform="translate(-36 4)">
+        <g transform={`rotate(${up}) translate(-36 4)`}>
           <rect x={22} y={-8} width={28} height={10} rx={4} fill="none" stroke={f("#3A2418")} strokeWidth={5} />
           <rect x={0} y={0} width={72} height={52} rx={6} fill={f("#6B3F22")} />
           <rect x={0} y={0} width={72} height={14} rx={6} fill={f("#7E4C2A")} />
@@ -1120,7 +1175,7 @@ function renderHeld(h: Hold, sil?: string, up = 0, frame = 0) {
       );
     case "glass":
       return (
-        <g transform="translate(0 -40)">
+        <g transform={`rotate(${up}) translate(0 -24)`}>
           <path d="M -16 -30 L 16 -30 Q 14 0 0 4 Q -14 0 -16 -30 Z" fill={f("#F7E6A8")} opacity={0.9} />
           <rect x={-2} y={4} width={4} height={26} fill={f("#E8F2F8")} />
           <ellipse cx={0} cy={30} rx={12} ry={4} fill={f("#E8F2F8")} />
@@ -1153,9 +1208,9 @@ function renderHeld(h: Hold, sil?: string, up = 0, frame = 0) {
     case "pen":
       return <rect x={-3} y={-30} width={6} height={44} rx={2} fill={f("#1F3B73")} transform="rotate(20)" />;
     case "paper":
-      return <rect x={-30} y={-40} width={60} height={78} rx={2} fill={f("#F7F1E3")} transform="rotate(-8)" />;
+      return <rect x={-30} y={-40} width={60} height={78} rx={2} fill={f("#F7F1E3")} stroke={f("#D9CFB8")} strokeWidth={2} transform={`rotate(${up - 8})`} />;
     default:
-      return null;
+      return extraHeld({ h, sil, up, frame });
   }
 }
 

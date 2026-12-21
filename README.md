@@ -2,11 +2,30 @@
 
 Everything you need to make animated videos in code: talking cartoon characters, sets, props, vehicles, captions, music and sound effects. Built with [Remotion](https://www.remotion.dev) (React and TypeScript).
 
-![Character looks](docs/images/characters.jpg)
+![Modern characters](docs/images/characters.jpg)
 
-![Props, buildings and vehicles](docs/images/props.jpg)
+<details>
+<summary>More pictures: history, fantasy, animals, buildings, vehicles, objects, icons and sets</summary>
+
+![Historical characters](docs/images/characters-history.jpg)
+
+![Fantasy characters, robots and animal people](docs/images/characters-fantasy.jpg)
+
+![Animals](docs/images/animals.jpg)
+
+![Buildings, landmarks and nature](docs/images/buildings.jpg)
+
+![Vehicles](docs/images/vehicles.jpg)
+
+![Everyday objects](docs/images/everyday.jpg)
+
+![Icons and comic marks](docs/images/icons.jpg)
+
+![Detailed props](docs/images/props.jpg)
 
 ![Sets](docs/images/sets.jpg)
+
+</details>
 
 ## Get started
 
@@ -27,11 +46,19 @@ Open **Demo** in the Studio to see a short example video, and the **Gallery** fo
 
 | Asset | Where |
 | --- | --- |
-| 39 characters, 26 poses, 12 expressions, 27 held items | `src/components/PuppetCharacter.tsx` |
+| 291 characters, sorted by role, plus endless variations of each | `src/components/Characters.ts` |
+| 26 poses, 12 expressions, 105 held items | `src/components/PuppetCharacter.tsx`, `HeldItems.tsx` |
+| Hair, hats, outfits, glasses and masks to mix and match | `src/components/Wardrobe.tsx` |
+| 56 animals and creatures | `src/components/AnimalsA.tsx`, `MoreAnimals.tsx` |
+| 53 buildings and landmarks | `src/components/Buildings.tsx`, `Landmarks.tsx`, `Pyramids.tsx` |
+| Trees, fire, water, hills and caves | `src/components/Nature.tsx` |
 | 16 wide sets (street, office, courtroom, forest and more) | `src/components/Sets.tsx` |
 | Skies, landscapes, castles, churches, animals, historical props | `src/components/Scenery.tsx` |
-| Everyday props: phones, newspapers, computers, furniture | `src/components/Props.tsx` |
-| Cars, van and truck | `src/components/Vehicles.tsx` |
+| Over 140 everyday objects: furniture, food, tech, school, medicine, money, sport | `src/components/Everyday.tsx`, `Props.tsx` |
+| 26 historical props: thrones, treasure, stalls, building materials | `src/components/HistoryProps.tsx` |
+| 18 planets, rockets and other space art | `src/components/Space.tsx` |
+| 43 icons and comic marks | `src/components/Icons.tsx` |
+| 47 vehicles, boats and aircraft | `src/components/MoreVehicles.tsx`, `Boats.tsx`, `Vehicles.tsx` |
 | Cards, stamps, speech bubbles, counters | `src/components/KineticCard.tsx` |
 | Rain, snow, embers, leaves, fireflies | `src/components/ParticleFX.tsx` |
 | Vertical-video camera, titles and captions | `src/kit.tsx` |
