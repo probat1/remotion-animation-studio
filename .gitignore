@@ -1,0 +1,13 @@
+node_modules/
+out/
+__pycache__/
+.env*
+.DS_Store
+
+# Generated voice audio is not redistributed. Rebuild it with `npm run audio`.
+public/voiceover.wav
+scripts/cache/*
+!scripts/cache/timing.json
+
+# Local editor settings
+.claude/

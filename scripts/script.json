@@ -1,0 +1,45 @@
+{
+  "title": "Demo",
+  "voice": "en-US-AndrewMultilingualNeural",
+  "rate": "+2%",
+  "gold": [
+    "code.",
+    "castle,",
+    "storm,",
+    "road.",
+    "captions",
+    "script,"
+  ],
+  "red": [
+    "storm,"
+  ],
+  "music": {
+    "style": "celtic"
+  },
+  "scenes": [
+    {
+      "id": "s01_hook",
+      "title": "Made of code",
+      "act": 1,
+      "text": "This character is not a video clip. Every part of him is code."
+    },
+    {
+      "id": "s02_sets",
+      "title": "Go anywhere",
+      "act": 2,
+      "text": "Send him to a castle, into a storm, or down an open road."
+    },
+    {
+      "id": "s03_words",
+      "title": "In sync",
+      "act": 3,
+      "text": "Add props, sound effects, and captions that follow every word."
+    },
+    {
+      "id": "s04_end",
+      "title": "Your turn",
+      "act": 4,
+      "text": "Now change the script, and the whole video retimes itself."
+    }
+  ]
+}
