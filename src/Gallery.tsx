@@ -16,6 +16,7 @@ import * as Space from "./components/Space";
 import * as P from "./components/Props";
 import * as S from "./components/Scenery";
 import * as Sets from "./components/Sets";
+import * as MoreSets from "./components/MoreSets";
 import * as Cars from "./components/Vehicles";
 import { Expression, FANTASY, HISTORY, Hold, LOOKS, Look, MODERN, POSES, PuppetCharacter, vary } from "./components/PuppetCharacter";
 import { ACT_PALETTES, FONTS } from "./theme";
@@ -130,12 +131,28 @@ const SETS: Array<[string, SetC, 1 | 2 | 3 | 4]> = [
   ["NightAlley", Sets.NightAlley, 2], ["Highway", Sets.Highway, 3], ["DeepForest", Sets.DeepForest, 2], ["Office", Sets.Office, 1],
   ["Bedroom", Sets.Bedroom, 2], ["Bar", Sets.Bar, 1], ["LakePark", Sets.LakePark, 4], ["Courtroom", Sets.Courtroom, 4],
   ["JailCell", Sets.JailCell, 2], ["PrisonYard", Sets.PrisonYard, 3], ["Suburb", Sets.Suburb, 1], ["Interrogation", Sets.Interrogation, 2],
+  ["Classroom", MoreSets.Classroom, 1], ["HospitalRoom", MoreSets.HospitalRoom, 1], ["Kitchen", MoreSets.Kitchen, 1], ["LivingRoom", MoreSets.LivingRoom, 1],
+  ["ThroneRoom", MoreSets.ThroneRoom, 1], ["CityStreet", MoreSets.CityStreet, 1], ["Beach", MoreSets.Beach, 1], ["Farm", MoreSets.Farm, 1],
+  ["ScienceLab", MoreSets.ScienceLab, 1], ["Museum", MoreSets.Museum, 1], ["SpaceshipBridge", MoreSets.SpaceshipBridge, 1], ["Desert", MoreSets.Desert, 1],
 ];
+const SetLayers: React.FC<{ C: SetC; act: 1 | 2 | 3 | 4 }> = ({ C, act }) => <>{(["far", "mid", "ground"] as const).map((layer) => <AbsoluteFill key={layer}><C pal={ACT_PALETTES[act]} layer={layer} /></AbsoluteFill>)}</>;
+/** Every set as it looks in a vertical video (WideStage, centre of the set), with a person for scale. */
+export const SETV_H = sheetHeight(SETS.length, 7, 384);
+export const SetsVertical: React.FC = () => (
+  <Sheet title="SETS IN VERTICAL VIDEO (CENTRE CROP, PERSON FOR SCALE)" cols={7} cellW={216} cellH={384} items={SETS.map(([name, C, act]) => [name, (
+    <div key={name} style={{ position: "absolute", width: 1080, height: 1920, transform: "scale(0.2)", transformOrigin: "0 0", overflow: "hidden", background: "#000" }}>
+      <div style={{ position: "absolute", left: 540 - 960 * (1920 / 1080), top: 0, width: 1920, height: 1080, transform: `scale(${1920 / 1080})`, transformOrigin: "0 0" }}>
+        <SetLayers C={C} act={act} />
+        <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}><PuppetCharacter id={`sv-${name}`} look={LOOKS.king} x={960} y={990} scale={1.15} /></svg>
+      </div>
+    </div>
+  )])} />
+);
 export const SET_H = sheetHeight(SETS.length, 3, 338);
 export const SetsSheet: React.FC = () => (
   <Sheet title="SETS (1920x1080, THREE PARALLAX LAYERS EACH)" cols={3} cellW={600} cellH={338} items={SETS.map(([name, C, act]) => [name, (
     <div key={name} style={{ position: "absolute", width: 1920, height: 1080, transform: "scale(0.3125)", transformOrigin: "0 0", overflow: "hidden", background: "#000" }}>
-      {(["far", "mid", "ground"] as const).map((layer) => <AbsoluteFill key={layer}><C pal={ACT_PALETTES[act]} layer={layer} /></AbsoluteFill>)}
+      <SetLayers C={C} act={act} />
     </div>
   )])} />
 );

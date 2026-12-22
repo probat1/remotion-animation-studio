@@ -102,12 +102,12 @@ export const Flash: React.FC<{ at?: number; color?: string; frames?: number; pea
 };
 
 /** Vignette plus full-frame film grain. */
-export const Grade: React.FC<{ vig?: number; grain?: number }> = ({ vig = 0.42, grain = 0.05 }) => {
+export const Grade: React.FC<{ vig?: number; grain?: number; w?: number; h?: number }> = ({ vig = 0.42, grain = 0.05, w = VW, h = VH }) => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       <AbsoluteFill style={{ background: `radial-gradient(ellipse 88% 72% at 50% 46%, rgba(0,0,0,0) 50%, rgba(6,4,14,${vig}) 100%)` }} />
-      <svg width={VW} height={VH} style={{ position: "absolute", inset: 0, opacity: grain, mixBlendMode: "overlay" }}>
+      <svg width={w} height={h} style={{ position: "absolute", inset: 0, opacity: grain, mixBlendMode: "overlay" }}>
         <defs>
           <pattern id="vgrain" width={96} height={96} patternUnits="userSpaceOnUse" patternTransform={`translate(${(frame * 37) % 96} ${(frame * 53) % 96})`}>
             {Array.from({ length: 70 }).map((_, i) => (
@@ -115,7 +115,7 @@ export const Grade: React.FC<{ vig?: number; grain?: number }> = ({ vig = 0.42, 
             ))}
           </pattern>
         </defs>
-        <rect width={VW} height={VH} fill="url(#vgrain)" />
+        <rect width={w} height={h} fill="url(#vgrain)" />
       </svg>
     </AbsoluteFill>
   );
@@ -143,11 +143,11 @@ export const VTitle: React.FC<{ at: number; text: string; y: number; x?: number;
   );
 };
 
-export const VStamp: React.FC<{ at: number; text: string; y: number; x?: number; color?: string; rot?: number; size?: number; bg?: string }> = ({ at, text, y, x = VW / 2, color = C.red, rot = -8, size = 100, bg = "rgba(12,8,14,0.55)" }) => {
+export const VStamp: React.FC<{ at: number; text: string; y: number; x?: number; color?: string; rot?: number; size?: number; bg?: string; max?: number }> = ({ at, text, y, x = VW / 2, color = C.red, rot = -8, size = 100, bg = "rgba(12,8,14,0.55)", max = 780 }) => {
   const frame = useCurrentFrame();
   if (frame < at) return null;
   const s = sp(frame, at, HEAVY_IMPACT);
-  const fs = Math.min(size, 780 / (text.length * 0.52));
+  const fs = Math.min(size, max / (text.length * 0.52));
   return (
     <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) scale(${2.4 - 1.4 * s}) rotate(${rot}deg)`, opacity: Math.min(1, s * 2), border: `10px solid ${color}`, borderRadius: 16, padding: "6px 30px 10px", color, fontFamily: FONTS.display, fontSize: fs, letterSpacing: 4, whiteSpace: "nowrap", background: bg }}>{text}</div>
   );
@@ -173,21 +173,22 @@ export const Pop: React.FC<{ at: number; x: number; y: number; out?: number; hea
 /* ----------------------------------------------------------------- captions */
 const findCue = (t: number): CaptionCue | null => CAPTIONS.find((c) => t >= c.startSec && t < c.endSec) ?? null;
 
-export const Captions: React.FC = () => {
+/** Word-by-word captions. The defaults suit the vertical frame; WideCaptions in wide.tsx passes wide ones. */
+export const Captions: React.FC<{ x?: number; y?: number; width?: number; size?: number }> = ({ x = 500, y = 1390, width = 860, size = 82 }) => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
   const cue = findCue(t);
   if (!cue) return null;
   const pop = lerp((t - cue.startSec) * FPS, [0, 6], [0.86, 1]);
   const chars = cue.words.reduce((a, w) => a + w.w.length + 1, 0);
-  const fs = Math.min(82, 800 / (chars * 0.5));
+  const fs = Math.min(size, (width - 60) / (chars * 0.5));
   return (
-    <div style={{ position: "absolute", left: 500, top: 1390, width: 860, transform: `translate(-50%,-50%) scale(${pop})`, textAlign: "center", whiteSpace: "nowrap" }}>
+    <div style={{ position: "absolute", left: x, top: y, width, transform: `translate(-50%,-50%) scale(${pop})`, textAlign: "center", whiteSpace: "nowrap" }}>
       {cue.words.map((w, i) => {
         const active = t >= w.s && t < w.e + 0.05;
         const color = w.h === "red" ? C.capRed : active || w.h === "gold" ? C.capGold : "#FFFFFF";
         return (
-          <span key={i} style={{ display: "inline-block", margin: "0 11px", fontFamily: FONTS.display, fontSize: fs, lineHeight: 1.1, textTransform: "uppercase", color, transform: active ? "scale(1.1)" : "none", WebkitTextStroke: "7px #0B0910", paintOrder: "stroke fill", textShadow: "0 7px 0 rgba(0,0,0,0.85), 0 12px 26px rgba(0,0,0,0.55)" }}>{w.w}</span>
+          <span key={i} style={{ display: "inline-block", margin: `0 ${Math.round(fs * 0.2)}px`, fontFamily: FONTS.display, fontSize: fs, lineHeight: 1.1, textTransform: "uppercase", color, transform: active ? "scale(1.1)" : "none", WebkitTextStroke: "7px #0B0910", paintOrder: "stroke fill", textShadow: "0 7px 0 rgba(0,0,0,0.85), 0 12px 26px rgba(0,0,0,0.55)" }}>{w.w}</span>
         );
       })}
     </div>

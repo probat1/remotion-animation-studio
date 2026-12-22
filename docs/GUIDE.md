@@ -22,11 +22,18 @@ This writes the voiceover, the music, `src/timing.ts` and `src/captions.ts`. If 
 
 ## 3. Build the scenes
 
-Use `src/Demo.tsx` as the pattern. The main pieces in `src/kit.tsx` are:
+Pick the format first:
+
+- **Vertical (1080x1920, Shorts and Reels):** follow `src/Demo.tsx` and use the pieces in `src/kit.tsx`.
+- **Wide (1920x1080, long-form videos):** follow `src/DemoWide.tsx` and use `src/wide.tsx`. It has `WideRig`, `WideTitle`, `WideStamp`, `WideChip`, `WideCaptions`, `WideGrade`, `WideFx` and `Wv` (a full-frame canvas). `Cut`, `Flash` and `Pop` from `kit.tsx` work in both. In the wide frame, keep titles between y 110 and 330 and leave the bottom 160 px for captions.
+
+Both demos read the same script, so you can make one video in both formats from one voiceover.
+
+The main pieces in `src/kit.tsx` are:
 
 - `Cut`: one shot, from one frame to another, with an optional flash.
 - `Rig`: a camera with far, mid, fore and fx layers, plus push, pan, tilt and shakes.
-- `WideStage`: fits a 1920x1080 set from `Sets.tsx` into the vertical frame.
+- `WideStage`: fits a 1920x1080 set into the vertical frame. `focusX` picks which part of the set is in view.
 - `VTitle`, `VStamp`, `Chip`, `Pop`: titles and pop-ins.
 - `Captions`, `Grade`, `Fx`: captions, vignette and grain, particles.
 
@@ -79,6 +86,19 @@ A sound effect, using any file name from `public/sfx`:
 ```tsx
 <Sfx at={wf(sc, "castle")} s="stamp_thud" v={0.5} />
 ```
+
+A set:
+
+Each set in `Sets.tsx` and `MoreSets.tsx` comes in three layers. Give each one to the matching camera plane, and stand the cast on the floor at about y 950 to 1010:
+
+```tsx
+<WideRig d={d}
+  far={<Classroom pal={pal} layer="far" />}
+  mid={<Classroom pal={pal} layer="mid" />}
+  fore={<><Classroom pal={pal} layer="ground" /><Wv>{/* characters */}</Wv></>} />
+```
+
+In a vertical video, wrap each layer in `<WideStage focusX={960}>`. The **SetsVertical** gallery sheet shows how every set looks cropped that way.
 
 ## 4. Check and render
 

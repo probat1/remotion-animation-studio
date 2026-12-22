@@ -1,6 +1,6 @@
 # Instructions for AI assistants
 
-This repo is a toolkit for making animated videos with Remotion. Read [docs/GUIDE.md](docs/GUIDE.md) before building a video. `src/Demo.tsx` is a small working example, and the `Gallery` compositions show every asset.
+This repo is a toolkit for making animated videos with Remotion. Read [docs/GUIDE.md](docs/GUIDE.md) before building a video. `src/Demo.tsx` (vertical) and `src/DemoWide.tsx` (wide, for long-form videos) are small working examples, and the `Gallery` compositions show every asset.
 
 ## Rules
 

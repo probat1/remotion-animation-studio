@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition, Folder } from "remotion";
 import { Demo } from "./Demo";
+import { DemoWide } from "./DemoWide";
 import * as G from "./Gallery";
 import { FPS, TOTAL_FRAMES } from "./timing";
 
@@ -21,12 +22,14 @@ const sheets: Array<[string, React.FC, number]> = [
   ["Space", G.SpaceSheet, G.SPACE_H],
   ["Icons", G.IconSheet, G.ICON_H],
   ["Sets", G.SetsSheet, G.SET_H],
+  ["SetsVertical", G.SetsVertical, G.SETV_H],
   ["Skies", G.Skies, G.SKY_H],
 ];
 
 export const Root: React.FC = () => (
   <>
     <Composition id="Demo" component={Demo} durationInFrames={TOTAL_FRAMES} fps={FPS} width={1080} height={1920} />
+    <Composition id="DemoWide" component={DemoWide} durationInFrames={TOTAL_FRAMES} fps={FPS} width={1920} height={1080} />
     <Folder name="Gallery">
       {sheets.map(([id, component, height]) => (
         <Composition key={id} id={id} component={component} durationInFrames={600} fps={FPS} width={1920} height={height} />

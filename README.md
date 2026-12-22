@@ -38,7 +38,7 @@ npm run audio
 npm run dev
 ```
 
-Open **Demo** in the Studio to see a short example video, and the **Gallery** folder to browse every asset with the name you use in code.
+Open **Demo** (vertical) or **DemoWide** (1920x1080, for long-form videos) in the Studio to see a short example video, and the **Gallery** folder to browse every asset with the name you use in code.
 
 `npm run audio` creates the demo's voiceover, which is not stored here. It needs an internet connection. Without it, the demo still plays with music and sound effects.
 
@@ -52,7 +52,7 @@ Open **Demo** in the Studio to see a short example video, and the **Gallery** fo
 | 56 animals and creatures | `src/components/AnimalsA.tsx`, `MoreAnimals.tsx` |
 | 53 buildings and landmarks | `src/components/Buildings.tsx`, `Landmarks.tsx`, `Pyramids.tsx` |
 | Trees, fire, water, hills and caves | `src/components/Nature.tsx` |
-| 16 wide sets (street, office, courtroom, forest and more) | `src/components/Sets.tsx` |
+| 28 sets: classroom, hospital, kitchen, living room, throne room, lab, museum, spaceship, city street, beach, farm, desert, office, courtroom, forest and more | `src/components/Sets.tsx`, `MoreSets.tsx` |
 | Skies, landscapes, castles, churches, animals, historical props | `src/components/Scenery.tsx` |
 | Over 140 everyday objects: furniture, food, tech, school, medicine, money, sport | `src/components/Everyday.tsx`, `Props.tsx` |
 | 26 historical props: thrones, treasure, stalls, building materials | `src/components/HistoryProps.tsx` |
@@ -61,7 +61,7 @@ Open **Demo** in the Studio to see a short example video, and the **Gallery** fo
 | 47 vehicles, boats and aircraft | `src/components/MoreVehicles.tsx`, `Boats.tsx`, `Vehicles.tsx` |
 | Cards, stamps, speech bubbles, counters | `src/components/KineticCard.tsx` |
 | Rain, snow, embers, leaves, fireflies | `src/components/ParticleFX.tsx` |
-| Vertical-video camera, titles and captions | `src/kit.tsx` |
+| Camera, titles and captions for vertical videos (Shorts) and wide ones (long-form) | `src/kit.tsx`, `src/wide.tsx` |
 | Over 100 sound effects | `public/sfx` |
 | Voiceover, music and subtitle scripts | `scripts` |
 
