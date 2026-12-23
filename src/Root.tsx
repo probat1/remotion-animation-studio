@@ -3,6 +3,7 @@ import { Composition, Folder } from "remotion";
 import { Demo } from "./Demo";
 import { DemoWide } from "./DemoWide";
 import * as G from "./Gallery";
+import { MOMENTS_FRAMES, MomentsDemo } from "./MomentsDemo";
 import { FPS, TOTAL_FRAMES } from "./timing";
 
 const sheets: Array<[string, React.FC, number]> = [
@@ -30,6 +31,7 @@ export const Root: React.FC = () => (
   <>
     <Composition id="Demo" component={Demo} durationInFrames={TOTAL_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="DemoWide" component={DemoWide} durationInFrames={TOTAL_FRAMES} fps={FPS} width={1920} height={1080} />
+    <Composition id="Moments" component={MomentsDemo} durationInFrames={MOMENTS_FRAMES} fps={FPS} width={1920} height={1080} />
     <Folder name="Gallery">
       {sheets.map(([id, component, height]) => (
         <Composition key={id} id={id} component={component} durationInFrames={600} fps={FPS} width={1920} height={height} />

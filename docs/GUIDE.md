@@ -100,6 +100,37 @@ Each set in `Sets.tsx` and `MoreSets.tsx` comes in three layers. Give each one t
 
 In a vertical video, wrap each layer in `<WideStage focusX={960}>`. The **SetsVertical** gallery sheet shows how every set looks cropped that way.
 
+### Falling things with real physics
+
+`src/components/Physics.tsx` plays back falls that were simulated once with a physics engine, so they look the same in the Studio and in the render. Each has a sound with every collision in it. Start both on the same frame:
+
+```tsx
+const cash = cutAt(sc, "eight billion");
+<MoneyRain at={cash} />                             {/* inside a Wv */}
+<Sfx at={cash} s="fall_money" v={0.6} />
+```
+
+- `MoneyRain` fills the bottom of the wide frame.
+- `MarbleSpill` pours marbles over a rock.
+- `Trapdoor` drops most of a pile. Its doors open `FALLS.trapdoor.open` frames after it starts, so start it that many frames before the word: `at={wf(sc, "gone") - FALLS.trapdoor.open}`.
+
+To change a fall or add one, edit `scripts/bake_physics.mjs`, then:
+
+```
+npm i --no-save @dimforge/rapier2d-compat@0.21.0
+npm run physics
+npm run physics:sounds
+```
+
+### Big moments
+
+`src/components/Moments.tsx` has four, all shown in the **Moments** composition:
+
+- `Combo`: an arcade "x4 COMBO" badge for a list that keeps growing. Use it once in a video, or it stops being funny. Pair each hit with the `combo_hit` sound.
+- `BurstChart`: compound growth drawn from the real formula, which smashes out of the top of the blackboard. `burstFrame(at, dur, times)` gives the frame it breaks, for the shake and the sound. The curve is only right for steady growth, so check that your numbers are.
+- `BeforeAfter`: wipes from one full picture to another. Frame both the same way.
+- `ThroughDoor`: wrap a shot in it to end by walking through a doorway into the next one.
+
 ## 4. Check and render
 
 ```
@@ -114,6 +145,10 @@ npm run build
 
 - Show one subject per shot, and make it big.
 - Change something every 1.5 to 2.5 seconds: a cut, a new prop, or a transformation.
+- Leave a title up long enough to read: about half a second, plus one second for every 25 letters.
+- If the viewer sees something hit, land or open, let them hear it. Put the sound's loudest moment on the hit, not its start.
+- Look for your longest shots. If one runs past five seconds with nothing new, split it on a spoken word.
+- Go nearly silent just before the biggest moment.
 - Give every shot a slow camera move, with parallax between layers.
 - Let heavy things land hard with a short shake. Light things pop and settle quickly.
 - Bring the main subject in first, with details a few frames later.
