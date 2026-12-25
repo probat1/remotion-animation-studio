@@ -16,12 +16,13 @@ Someone links this repo to an AI agent, pastes a storyboard, and gets a Remotion
 - [x] Stage 6: `AGENTS.md`, `docs/STORYBOARD.md`, README and demo GIF
 - [x] Stage 7: `npm run check` passes on a fresh clone; `examples/led-resistor.json` rendered in full (40 seconds) and looked at
 
+- [x] Sound effects rebuilt so that bass no longer cancels out on phone speakers
+
 ## Next
 
-- [ ] The owner looks at the video and the README, then says when to push
-- [ ] The owner decides about the sound files below
+- [ ] The owner looks at the video and the README, then merges `storyboard-kit` into `main`
 
 ## Good to know
 
-- Work happens on the branch `storyboard-kit`. Nothing is pushed yet.
-- Uncommitted on purpose: new versions of the files in `public/sfx`, plus `scripts/build_music.py` and `scripts/sfx_everyday.py`. They stop bass cancelling out on phone speakers. The owner has not decided whether to commit them (about 30 MB), so stage files by name and never use `git add -A`.
+- The message for AI agents in the README works for other people once this branch is merged into `main`.
+- The music is an 18.9 second loop. For a longer tune, change `scripts/build_music.py`.

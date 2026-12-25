@@ -83,14 +83,22 @@ def norm(x: np.ndarray, peak=0.89) -> np.ndarray:
     return x / m * peak
 
 
-def stereo(x: np.ndarray, width=0.0) -> np.ndarray:
+def stereo(x: np.ndarray, width=0.0, mono_below=250.0) -> np.ndarray:
+    """Widen a mono sound by delaying the right channel (Haas effect).
+
+    Only content above `mono_below` Hz is delayed; the bass stays identical in
+    both channels. A ~5 ms delay is half a cycle near 100 Hz, so delaying the
+    bass too made thuds and hums cancel when played back in mono (phone speakers).
+    """
     if x.ndim == 2:
         return x
     if width <= 0:
         return np.stack([x, x], axis=1)
-    d = int(width * 0.012 * SR)
-    r = np.concatenate([np.zeros(d), x[: len(x) - d]])
-    return np.stack([x, r * 0.92 + x * 0.08], axis=1)
+    d = min(len(x), int(width * 0.012 * SR))
+    low = lowpass(x, mono_below)
+    high = x - low
+    high_late = np.concatenate([np.zeros(d), high[: len(x) - d]])
+    return np.stack([x, low + high_late * 0.92 + high * 0.08], axis=1)
 
 
 def write(path: str, x: np.ndarray) -> None:
