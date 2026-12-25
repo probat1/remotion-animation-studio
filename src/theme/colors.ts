@@ -105,7 +105,7 @@ export const SHADE = {
   stamp: "rgba(12,8,14,0.55)",
   vignetteClear: "rgba(0,0,0,0)",
   /** Darkens a set so that text stays readable on top. */
-  scrim: "rgba(8,8,20,0.58)",
+  scrim: "rgba(8,8,20,0.66)",
 } as const;
 /** Darkened corners. `k` is the strength, 0 to 1. */
 export const vignette = (k: number) => `rgba(6,4,14,${k})`;

@@ -26,6 +26,8 @@ export const TYPE = {
   item: { wide: 50, vertical: 48 },
   label: { wide: 42, vertical: 42 },
   min: 32,
+  /** White text from this size up gets the thick dark extrusion. Smaller text stays plain. */
+  extrudeFrom: 72,
 } as const;
 
 export const SPACE = { s: 16, m: 28, l: 48, xl: 80 } as const;

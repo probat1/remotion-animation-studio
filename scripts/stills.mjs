@@ -34,7 +34,7 @@ const addScenes = (composition, inputProps, name) => {
   for (const scene of composition.props.scenes) {
     const frames = Math.round(scene.duration * composition.fps);
     jobs.push({ composition, inputProps, frame: start + Math.min(30, frames - 1), name: `${name}-${scene.id}-early` });
-    jobs.push({ composition, inputProps, frame: start + frames - 6, name: `${name}-${scene.id}-late` });
+    jobs.push({ composition, inputProps, frame: start + frames - 30, name: `${name}-${scene.id}-late` });
     start += frames;
   }
 };

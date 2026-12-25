@@ -10,10 +10,10 @@ Someone links this repo to an AI agent, pastes a storyboard, and gets a Remotion
 
 - [x] Stage 1: `npm run check` works on a fresh clone, MIT licence, author, unused packages removed
 - [x] Stage 2: the style lives in `src/theme/`, `STYLE.md` explains it, `npm run check` keeps them equal
+- [x] Stage 3: storyboard format in `src/storyboard/schema.ts`, checked by `npm run validate`
 
 ## Next
 
-- [ ] Stage 3: storyboard format in zod, with clear errors
 - [ ] Stage 4: reusable scenes and the `Storyboard` composition
 - [ ] Stage 5: two example storyboards, stills checked in both formats
 - [ ] Stage 6: `AGENTS.md`, README, demo GIF
