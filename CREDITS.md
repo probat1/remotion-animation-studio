@@ -7,6 +7,19 @@
 | Ideas only, no code: a chart that breaks its frame, a climbing counter, travelling into the next scene | [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | Apache-2.0 |
 | Ideas only, no code: reading time for titles, a sound for every visible hit, silence before a peak | [lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) | See its repo |
 
+## Fonts
+
+Loaded from Google Fonts when the video is previewed or rendered. No font files are stored here.
+
+| Font | Licence |
+| --- | --- |
+| Anton, Inter, Playfair Display, VT323, Caveat | [SIL Open Font License 1.1](https://openfontlicense.org) |
+| Special Elite | [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0) |
+
+## Software
+
+This repo needs these packages but does not contain them. [Remotion](https://www.remotion.dev/license) has its own licence, and some companies need a paid one. React, zod, TypeScript and tsx are free and open source.
+
 ## pixelfx
 
 ```

@@ -3,9 +3,12 @@
  *  1. Scenes and shared kits may not contain colours; those live in src/theme.
  *  2. Nothing may use CSS animation, timers or Math.random.
  *  3. STYLE.md must show the same colours and timings as src/theme.
+ *  4. docs/STORYBOARD.md must list every picture and set.
  */
 import fs from "node:fs";
 import path from "node:path";
+import { BACKGROUNDS } from "../src/storyboard/pictures";
+import { VISUAL_NAMES } from "../src/storyboard/schema";
 import { ACT_PALETTES, C, PALETTES } from "../src/theme/colors";
 import { TIMING } from "../src/theme/motion";
 
@@ -38,6 +41,10 @@ const known = new Set([...Object.values(C), ...Object.values(ACT_PALETTES).flatM
 for (const colour of guide.match(/#[0-9a-fA-F]{6}\b/g) ?? []) if (!known.has(colour)) problems.push(`STYLE.md: ${colour} is not in src/theme/colors.ts`);
 for (const [name, frames] of Object.entries(TIMING))
   if (Number.isInteger(frames) && !guide.includes(`| \`${name}\` | ${frames} |`)) problems.push(`STYLE.md: timing "${name}" should be ${frames}`);
+
+// 4. Agents pick names from this page, so none may be missing.
+const names = fs.readFileSync("docs/STORYBOARD.md", "utf8");
+for (const name of [...VISUAL_NAMES, ...BACKGROUNDS]) if (!names.includes(`\`${name}\``)) problems.push(`docs/STORYBOARD.md: "${name}" is missing`);
 
 if (problems.length) {
   console.error(`STYLE PROBLEMS (${problems.length}):\n  - ${problems.join("\n  - ")}`);

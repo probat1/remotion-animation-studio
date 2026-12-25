@@ -19,6 +19,7 @@
     "music": "python scripts/build_music.py",
     "physics": "node scripts/bake_physics.mjs",
     "physics:sounds": "python scripts/sfx_physics.py",
+    "render": "remotion render Storyboard",
     "build": "remotion render src/index.ts Demo out/demo.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --audio-bitrate=320k"
   },
   "dependencies": {

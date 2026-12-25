@@ -1,4 +1,6 @@
-# How to make a video
+# How to make a video with a voiceover
+
+This guide is for videos built by hand around a spoken script. To make a video from a storyboard, see [STORYBOARD.md](STORYBOARD.md) instead.
 
 Audio comes first. The voiceover is measured word by word, and every cut and animation is tied to those measurements. Change the script, rebuild the audio, and the video retimes itself.
 
