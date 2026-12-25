@@ -1,6 +1,6 @@
 # Style
 
-This is the fixed look of every video made with this repo: flat cartoon drawings, thick condensed titles, warm paper cards, a camera that never stops, and things that snap in with weight.
+This is the fixed look of every video made with this repo: flat cartoon drawings, thick condensed titles, warm paper cards, a camera that is planned shot by shot, and things that snap in with weight.
 
 The code version of this page is [src/theme](src/theme). If you change one, change the other. `npm run check` fails when the colours or timings here and there disagree.
 
@@ -60,7 +60,8 @@ Gaps are 16, 28, 48 or 80 px. Cards have 28 px corners, tags have 14 px corners.
 | `HEAVY_IMPACT` | Heavy things: stamps, the VS badge. Add a short `trauma` shake |
 | `POP_BOUNCE` | The default spring |
 | `SMOOTH_REVEAL` | Wipes, lines that draw, the camera push |
-| `EASE_IN_OUT` | Camera pans |
+| `EASE_IN_OUT` | Camera pans and slow planned moves |
+| `HEAD_TURN`, `BODY_TURN` | A character's head and body following its eyes |
 
 Straight, even motion is only for things that loop.
 
@@ -81,6 +82,10 @@ Everything runs at 60 frames per second. Values are frames after the scene start
 | `captionPop` | 6 | A caption pops up |
 | `transition` | 24 | A fade, wipe or iris |
 | `musicFade` | 45 | Music fades in and out |
+| `headAfterEyes` | 6 | The head follows the eyes |
+| `bodyAfterEyes` | 12 | The body follows the eyes |
+| `crouch` | 13 | A crouch before a change of pose |
+| `cameraJump` | 24 | The longest camera move that still counts as a jump |
 
 All items have arrived by 62% of the scene (`itemsDoneBy`), so the rest is reading time. A scene must last at least half a second plus one second for every 25 letters on screen.
 
@@ -100,6 +105,31 @@ A transition plays at the start of a scene. It covers the cut, so it adds no tim
 
 `push-in` is the default. `pull-out` suits an ending. `pan-left` and `pan-right` suit wide sets. `hold` still drifts a little. The camera has layers: the background moves less than what is in front of it.
 
+Give each shot the move it needs, and never use the same move twice in a row:
+
+| Move | Use it for |
+| --- | --- |
+| Pull back | Showing the whole place, or that someone is alone |
+| Slide or follow | Something that travels: a walk, a ship |
+| Slow move in | A closer look at one thing |
+| Jump in, 12 to 24 frames | A name, a shock, a place found. Two to four in a short video |
+| Hold still | A punchline, a number, a stamp, or a picture that already moves a lot |
+
+- Move, then rest. Slow moves take 0.6 to 2 seconds and end before the cut. Only a follow shot moves all the way through.
+- When the camera holds still, something in the picture keeps moving.
+- Never show the edge of a set, and never push a face or a title out of the safe box.
+
+Videos made by hand set this with `cam` on `Rig` and `WideRig`: see [docs/GUIDE.md](docs/GUIDE.md).
+
+## Acting
+
+- The eyes move first, then the head, then the body.
+- A small crouch comes before a big gesture, and a small stretch after it.
+- Two characters never react on the same frame. Leave 6 to 12 frames between them.
+- People look at what the words are about, then at the viewer for the joke.
+
+`Actor` does the first two by itself.
+
 ## Do
 
 - Show one idea per scene, with one big picture.
@@ -115,6 +145,7 @@ A transition plays at the start of a scene. It covers the cut, so it adds no tim
 - Do not use CSS transitions, CSS animations, timers or `Math.random()`. Use `useCurrentFrame()` and Remotion's `random("seed")`.
 - Do not put text outside the safe box.
 - Do not leave a frame completely still.
+- Do not zoom in on every shot.
 - Do not use gradients on text, glass panels, neon glows or stock photos.
 - Do not use animated blur or `drop-shadow`. They make rendering very slow.
 - Do not use characters, music, logos or clips that belong to someone else.

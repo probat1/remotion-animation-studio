@@ -32,10 +32,28 @@ export interface RigProps {
   shakes?: Array<[number, number]>;
   bg?: string;
   ease?: (t: number) => number;
+  /** A planned camera that moves and then rests. Replaces push, pan, tilt, roll and focus. */
+  cam?: CameraKey[];
+  /** Frame size; only `cam` needs it */
+  size?: [number, number];
 }
 
+/** [frame, x, y, zoom, frames to get there, easing]. x, y is the point of the picture in the middle of the screen.
+ *  The first key is where the camera starts. */
+export type CameraKey = [number, number, number, number, number?, ((t: number) => number)?];
+
+/** Where the camera is on a frame. Jumps land fast; longer moves start and stop gently. */
+const cameraAt = (frame: number, keys: CameraKey[]) =>
+  keys.slice(1).reduce(
+    (v, [at, x, y, zoom, frames = 60, ease]) => {
+      const k = lerp(frame, [at, at + frames], [0, 1], ease ?? (frames <= TIMING.cameraJump ? SMOOTH_REVEAL : EASE_IN_OUT));
+      return { x: v.x + (x - v.x) * k, y: v.y + (y - v.y) * k, zoom: v.zoom + (zoom - v.zoom) * k };
+    },
+    { x: keys[0][1], y: keys[0][2], zoom: keys[0][3] },
+  );
+
 /** 4-plane vertical camera: far 0.3x, mid 0.65x, fore 1x, fx 1.35x. */
-export const Rig: React.FC<RigProps> = ({ d, far, mid, fore, fx, push = [1, 1.06], pan = [0, 0], tilt = [0, 0], roll = [0, 0], focus = [540, 900], shakes = [], bg = C.stage, ease = SMOOTH_REVEAL }) => {
+export const Rig: React.FC<RigProps> = ({ d, far, mid, fore, fx, push = [1, 1.06], pan = [0, 0], tilt = [0, 0], roll = [0, 0], focus = [540, 900], shakes = [], bg = C.stage, ease = SMOOTH_REVEAL, cam, size = [VW, VH] }) => {
   const frame = useCurrentFrame();
   const k = { extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const };
   const span = [0, Math.max(1, d)];
@@ -52,14 +70,21 @@ export const Rig: React.FC<RigProps> = ({ d, far, mid, fore, fx, push = [1, 1.06
     sy += t.y;
     sr += t.r;
   }
-  const plane = (node: React.ReactNode, f: number) =>
-    node ? (
-      <AbsoluteFill
-        style={{
+  const planned = cam ? cameraAt(frame, cam) : null;
+  const [mx, my] = [size[0] / 2, size[1] / 2];
+  const view = (f: number): React.CSSProperties =>
+    planned
+      ? {
+          transformOrigin: "0 0",
+          transform: `translate(${mx + sx * f}px, ${my + sy * f}px) scale(${1 + (planned.zoom - 1) * f}) rotate(${sr * f}deg) translate(${-(mx + (planned.x - mx) * f)}px, ${-(my + (planned.y - my) * f)}px)`,
+        }
+      : {
           transformOrigin: `${focus[0]}px ${focus[1]}px`,
           transform: `translate(${(-cx + sx) * f}px, ${(-cy + sy) * f}px) scale(${1 + (scale - 1) * f}) rotate(${(rot + sr) * f}deg)`,
-        }}
-      >
+        };
+  const plane = (node: React.ReactNode, f: number) =>
+    node ? (
+      <AbsoluteFill style={view(f)}>
         {node}
       </AbsoluteFill>
     ) : null;

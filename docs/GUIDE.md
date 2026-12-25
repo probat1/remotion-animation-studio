@@ -34,7 +34,7 @@ Both demos read the same script, so you can make one video in both formats from 
 The main pieces in `src/kit.tsx` are:
 
 - `Cut`: one shot, from one frame to another, with an optional flash.
-- `Rig`: a camera with far, mid, fore and fx layers, plus push, pan, tilt and shakes.
+- `Rig`: a camera with far, mid, fore and fx layers, plus push, pan, tilt and shakes, or a planned `cam` (see below).
 - `WideStage`: fits a 1920x1080 set into the vertical frame. `focusX` picks which part of the set is in view.
 - `VTitle`, `VStamp`, `Chip`, `Pop`: titles and pop-ins.
 - `Captions`, `Grade`, `Fx`: captions, vignette and grain, particles.
@@ -52,6 +52,31 @@ A character:
 ```
 
 Its origin is between the feet, and it is about 440 px tall at scale 1. To make a new character, add an entry to `src/components/Characters.ts`.
+
+### Acting
+
+`Actor` in `src/components/Actor.tsx` is the same character with poses, expressions and looks on their own frames. The eyes move first, then the head, then the body, and each new pose gets a small crouch before it:
+
+```tsx
+<Actor id="hero" look={LOOKS.king} x={540} y={1760} scale={2.2}
+  pose={[[0, "idle"], [wf(sc, "nothing"), "shrug"]]}
+  expression={[[0, "smile"], [wf(sc, "nothing"), "worried"]]}
+  gaze={[[0, [0.9, 0]], [wf(sc, "nothing") - 6, [0, 0]]]} />
+```
+
+In `gaze`, x is 1 the way the character faces and -1 behind it, and y is 1 for down and -1 for up. `[0, 0]` looks at the viewer.
+
+### A planned camera
+
+`cam` on `Rig` and `WideRig` is a list of keys: `[frame, x, y, zoom, frames to get there]`. The point x, y of the picture goes to the middle of the screen. The first key is where the camera starts:
+
+```tsx
+<Rig d={d} cam={[[0, 540, 1000, 1.45], [24, 540, 960, 1, 90]]} />           {/* pull back */}
+<Rig d={d} cam={[[0, 540, 960, 1], [wf(sc, "gold"), 540, 1010, 1.35, 14]]} />  {/* jump in on a word */}
+<Rig d={d} cam={[[0, 540, 960, 1]]} />                                      {/* hold still */}
+```
+
+A move of up to 24 frames lands fast. Longer moves start and stop gently. A sixth value sets another easing, such as `(t) => t` to follow someone who walks. Look at the first and last frame of every move for the edge of a set. [STYLE.md](../STYLE.md) says when to use which move, and the **CameraAndActing** composition shows them.
 
 ### A different cast for every video
 
@@ -151,7 +176,8 @@ npm run build
 - If the viewer sees something hit, land or open, let them hear it. Put the sound's loudest moment on the hit, not its start.
 - Look for your longest shots. If one runs past five seconds with nothing new, split it on a spoken word.
 - Go nearly silent just before the biggest moment.
-- Give every shot a slow camera move, with parallax between layers.
+- Give each shot the camera move it needs, and never the same one twice in a row. Hold still for a punchline.
+- Let characters look with their eyes first, and never let two react on the same frame.
 - Let heavy things land hard with a short shake. Light things pop and settle quickly.
 - Bring the main subject in first, with details a few frames later.
 - Change the sky and colours when the mood changes.

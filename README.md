@@ -126,7 +126,7 @@ PROGRESS.md        what is done and what is next
 
 ## The full toolkit
 
-Storyboards use part of a larger set of drawings. You can also build videos by hand around a spoken script, with word-by-word captions: see [docs/GUIDE.md](docs/GUIDE.md), and the **Demo**, **DemoWide** and **Moments** compositions. That needs Python 3.10 or newer, `pip install -r requirements.txt` and `npm run audio`.
+Storyboards use part of a larger set of drawings. You can also build videos by hand around a spoken script, with word-by-word captions: see [docs/GUIDE.md](docs/GUIDE.md), and the **Demo**, **DemoWide**, **Moments** and **CameraAndActing** compositions. That needs Python 3.10 or newer, `pip install -r requirements.txt` and `npm run audio`.
 
 | Asset | Where |
 | --- | --- |
@@ -147,6 +147,7 @@ Storyboards use part of a larger set of drawings. You can also build videos by h
 | Falling marbles, raining money and a trapdoor, with real physics | `src/components/Physics.tsx` |
 | Combo counter, a chart that bursts its frame, before-and-after wipe, walk through a doorway | `src/components/Moments.tsx` |
 | Rain, snow, embers, leaves, fireflies | `src/components/ParticleFX.tsx` |
+| Characters that look, turn and react: eyes first, then head, then body | `src/components/Actor.tsx` |
 | Camera, titles and captions for vertical videos (Shorts) and wide ones (long-form) | `src/kit.tsx`, `src/wide.tsx` |
 | Over 100 sound effects | `public/sfx` |
 | Voiceover, music and subtitle scripts | `scripts` |

@@ -21,7 +21,7 @@ export const Wv: React.FC<{ children: React.ReactNode; style?: React.CSSProperti
 );
 
 /** 4-plane camera for the wide frame. Same props as Rig; the focus defaults to the centre. */
-export const WideRig: React.FC<RigProps> = ({ focus = [WW / 2, WH / 2], ...p }) => <Rig focus={focus} {...p} />;
+export const WideRig: React.FC<RigProps> = ({ focus = [WW / 2, WH / 2], ...p }) => <Rig focus={focus} size={[WW, WH]} {...p} />;
 
 /** Title that fits inside 1500 px. */
 export const WideTitle: React.FC<React.ComponentProps<typeof VTitle>> = ({ x = WW / 2, max = 1500, size = 120, ...p }) => <VTitle x={x} max={max} size={size} {...p} />;

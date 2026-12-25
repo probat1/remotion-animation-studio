@@ -11,7 +11,9 @@ import { FPS } from "./layout";
  *    shake. Light things use COMIC_SNAP and settle fast.
  * 3. Snap in, settle smoothly. Linear motion is for continuous loops only.
  * 4. Hold a punchline for 0.3 to 0.6 s before cutting.
- * 5. Nothing is ever fully static: every shot has a slow push or drift.
+ * 5. Plan the camera shot by shot. When it holds still, something in the
+ *    picture must keep moving.
+ * 6. Eyes move first, then the head, then the body.
  * ========================================================================== */
 
 /* ------------------------------------------------------------------ springs */
@@ -22,6 +24,8 @@ export const POP_BOUNCE = { damping: 14, stiffness: 220, mass: 0.75 };
 export const COMIC_SNAP = { damping: 11, stiffness: 300, mass: 0.65 };
 export const HEAVY_IMPACT = { damping: 16, stiffness: 280, mass: 1.2 };
 export const SILK = { damping: 26, stiffness: 120, mass: 1 };
+export const HEAD_TURN = { damping: 17, stiffness: 150, mass: 1 };
+export const BODY_TURN = { damping: 15, stiffness: 90, mass: 1.1 };
 
 type SpringCfg = { damping: number; stiffness: number; mass: number };
 
@@ -91,6 +95,14 @@ export const TIMING = {
   transition: 24,
   /** Music fades in and out. */
   musicFade: 45,
+  /** The head follows the eyes. */
+  headAfterEyes: 6,
+  /** The body follows the eyes. */
+  bodyAfterEyes: 12,
+  /** A crouch before a change of pose. */
+  crouch: 13,
+  /** The longest camera move that still counts as a jump. */
+  cameraJump: 24,
 } as const;
 
 /** Camera moves a storyboard can ask for. Zoom is [start, end]; pan is in pixels, [start, end]. */

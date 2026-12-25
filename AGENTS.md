@@ -54,10 +54,11 @@ Try an existing scene first. If a picture is missing, follow the last part of do
 
 ## Videos made by hand, with a voiceover
 
-The repo also holds a toolkit for videos that follow a spoken script word by word (`Demo`, `DemoWide`, `Moments`). Read [docs/GUIDE.md](docs/GUIDE.md) for those. Extra rules there:
+The repo also holds a toolkit for videos that follow a spoken script word by word (`Demo`, `DemoWide`, `Moments`, `CameraAndActing`). Read [docs/GUIDE.md](docs/GUIDE.md) for those. Extra rules there:
 
 - Build the audio first. Tie cuts to spoken words with `src/scenes/helpers.tsx`. Do not type frame numbers for speech.
 - Do not edit `src/timing.ts` or `src/captions.ts`; `npm run audio` writes them. Run `npm run check:voice` afterwards.
 - Give each video its own cast with `cast("judge", "my-video-name")`.
+- Plan the camera shot by shot with `cam`, and use `Actor` for characters that react. The rules are under Camera and Acting in STYLE.md.
 - Falling objects use the baked physics in `src/components/Physics.tsx`.
 - Avoid animated `drop-shadow` and full-screen blur. They make rendering very slow.

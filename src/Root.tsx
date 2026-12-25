@@ -1,5 +1,6 @@
 import React from "react";
 import { Composition, Folder } from "remotion";
+import { CAMERA_FRAMES, CameraDemo } from "./CameraDemo";
 import { Demo } from "./Demo";
 import { DemoWide } from "./DemoWide";
 import * as G from "./Gallery";
@@ -52,6 +53,7 @@ export const Root: React.FC = () => (
     <Composition id="Demo" component={Demo} durationInFrames={TOTAL_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="DemoWide" component={DemoWide} durationInFrames={TOTAL_FRAMES} fps={FPS} width={1920} height={1080} />
     <Composition id="Moments" component={MomentsDemo} durationInFrames={MOMENTS_FRAMES} fps={FPS} width={1920} height={1080} />
+    <Composition id="CameraAndActing" component={CameraDemo} durationInFrames={CAMERA_FRAMES} fps={FPS} width={1080} height={1920} />
     <Folder name="Gallery">
       {sheets.map(([id, component, height]) => (
         <Composition key={id} id={id} component={component} durationInFrames={600} fps={FPS} width={1920} height={height} />

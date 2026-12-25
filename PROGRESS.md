@@ -18,6 +18,7 @@ Someone links this repo to an AI agent, pastes a storyboard, and gets a Remotion
 
 - [x] Sound effects rebuilt so that bass no longer cancels out on phone speakers
 - [x] `storyboard-kit` merged into `main`
+- [x] Planned camera (`cam` on `Rig`) and characters that act (`Actor`), with rules in `STYLE.md` and the `CameraAndActing` composition
 
 ## Next
 

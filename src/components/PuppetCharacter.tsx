@@ -147,6 +147,10 @@ export interface PuppetProps {
   squash?: number;
   opacity?: number;
   headTilt?: number;
+  /** moves the face sideways inside the head, so the head looks turned (-8..8) */
+  turn?: number;
+  /** moves the head down (px); negative is up */
+  nod?: number;
   mask?: "none" | "ski";
   cuffs?: boolean;
   shades?: number;
@@ -202,7 +206,7 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
   // talking mouth openness
   const talk = p.talking ? Math.max(0, Math.sin(frame * 0.85) * 0.6 + Math.sin(frame * 1.9 + 1) * 0.4) : 0;
 
-  const fo = facing === 1 ? 5 : 5; // face offset applied in local (mirrored) space
+  const fo = 5 + (p.turn ?? 0); // face offset applied in local (mirrored) space
   const shoulderY = -330;
   const hipY = -198;
 
@@ -838,7 +842,7 @@ export const PuppetCharacter: React.FC<PuppetProps> = (p) => {
 
   const headTilt = p.headTilt ?? 0;
   const head = (
-    <g transform={`translate(0 ${-330 * bs - 72 + bob * 0.4}) rotate(${headTilt + breathe(frame + 30, 0.2, 1.2)})`}>
+    <g transform={`translate(0 ${-330 * bs - 72 + bob * 0.4 + (p.nod ?? 0)}) rotate(${headTilt + breathe(frame + 30, 0.2, 1.2)})`}>
       {hairBack()}
       {species !== "human" ? <SpeciesBack sp={species} c={fill(look.skin)} d={fill(look.skinShade)} /> : null}
       {/* ears */}
