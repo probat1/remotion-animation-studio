@@ -3,6 +3,7 @@ import { LOOKS } from "../components/Characters";
 import { CAMERA, PALETTES } from "../theme";
 import { FPS, FORMATS } from "../theme/layout";
 import { BACKGROUNDS, PICTURES } from "./pictures";
+import type { VoiceTrack } from "./voice";
 
 /* =============================================================================
  * The storyboard format. A storyboard is one JSON file: a few settings and a
@@ -27,49 +28,102 @@ export const VISUAL_NAMES = [...Object.keys(PICTURES), ...Object.keys(LOOKS)];
 const visual = z.string().superRefine((name, ctx) => {
   if (VISUAL_NAMES.includes(name)) return;
   const near = closest(name, VISUAL_NAMES);
-  ctx.addIssue({ code: "custom", message: `there is no picture called "${name}".${near ? ` Did you mean "${near}"?` : ""} All names are in docs/STORYBOARD.md` });
+  ctx.addIssue({
+    code: "custom",
+    message: `there is no picture called "${name}".${near ? ` Did you mean "${near}"?` : ""} All names are in docs/STORYBOARD.md`,
+  });
 });
 
 /* -------------------------------------------------------------------- scenes */
 /** Fields that every scene has. */
 const base = {
-  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "use lowercase letters, numbers and dashes, for example \"how-it-works\""),
+  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use lowercase letters, numbers and dashes, for example "how-it-works"'),
   /** Seconds. */
   duration: z.number().min(2, "must be at least 2 seconds").max(20, "must be at most 20 seconds. Split long scenes"),
   motion: z.enum(keysOf(CAMERA)).default("push-in"),
   transition: z.enum(TRANSITIONS).default("flash"),
   background: z.enum(BACKGROUNDS).default("rays"),
+  /** What the voiceover says. `npm run voice` records it. */
+  say: text(400).optional(),
 };
 /** For scenes with one big picture. Pose and expression only matter for characters. */
 const actor = { visual, pose: z.enum(POSE_NAMES).optional(), expression: z.enum(EXPRESSIONS).default("smile") };
 
-const titleScene = z.strictObject({ type: z.literal("title"), ...base, heading: text(44), sub: text(70).optional(), ...actor, visual: visual.optional() });
-const textVisualScene = z.strictObject({ type: z.literal("text-visual"), ...base, heading: text(36), body: text(150), ...actor, side: z.enum(["left", "right"]).default("right") });
-const listScene = z.strictObject({
-  type: z.literal("list"), ...base, heading: text(40),
-  items: z.array(z.strictObject({ text: text(50), visual: visual.optional() })).min(2, "needs at least 2 items").max(5, "has room for 5 items. Split the list into two scenes"),
+const titleScene = z.strictObject({
+  type: z.literal("title"),
+  ...base,
+  heading: text(44),
+  sub: text(70).optional(),
+  ...actor,
+  visual: visual.optional(),
 });
-const side = z.strictObject({ label: text(22), visual, points: z.array(text(28)).max(3, "has room for 3 points").default([]), verdict: z.enum(["good", "bad", "none"]).default("none") });
+const textVisualScene = z.strictObject({
+  type: z.literal("text-visual"),
+  ...base,
+  heading: text(36),
+  body: text(150),
+  ...actor,
+  side: z.enum(["left", "right"]).default("right"),
+});
+const listScene = z.strictObject({
+  type: z.literal("list"),
+  ...base,
+  heading: text(40),
+  items: z
+    .array(z.strictObject({ text: text(50), visual: visual.optional() }))
+    .min(2, "needs at least 2 items")
+    .max(5, "has room for 5 items. Split the list into two scenes"),
+});
+const side = z.strictObject({
+  label: text(22),
+  visual,
+  points: z.array(text(28)).max(3, "has room for 3 points").default([]),
+  verdict: z.enum(["good", "bad", "none"]).default("none"),
+});
 const comparisonScene = z.strictObject({ type: z.literal("comparison"), ...base, heading: text(40), left: side, right: side });
 const diagramScene = z.strictObject({
-  type: z.literal("diagram"), ...base, heading: text(40),
-  nodes: z.array(z.strictObject({ label: text(18), visual })).min(2, "needs at least 2 boxes").max(5, "has room for 5 boxes"),
+  type: z.literal("diagram"),
+  ...base,
+  heading: text(40),
+  nodes: z
+    .array(z.strictObject({ label: text(18), visual }))
+    .min(2, "needs at least 2 boxes")
+    .max(5, "has room for 5 boxes"),
   /** Draws an arrow from the last box back to the first. */
   loop: z.boolean().default(false),
   caption: text(80).optional(),
 });
-const outroScene = z.strictObject({ type: z.literal("outro"), ...base, heading: text(44), sub: text(70).optional(), ...actor, visual: visual.optional() });
+const outroScene = z.strictObject({
+  type: z.literal("outro"),
+  ...base,
+  heading: text(44),
+  sub: text(70).optional(),
+  ...actor,
+  visual: visual.optional(),
+});
 
-export const sceneSchema = z.discriminatedUnion("type", [titleScene, textVisualScene, listScene, comparisonScene, diagramScene, outroScene]);
+export const sceneSchema = z.discriminatedUnion("type", [
+  titleScene,
+  textVisualScene,
+  listScene,
+  comparisonScene,
+  diagramScene,
+  outroScene,
+]);
 
 /** Every piece of text the viewer has to read in a scene. */
 const words = (s: z.output<typeof sceneSchema>): string[] => {
   switch (s.type) {
-    case "text-visual": return [s.heading, s.body];
-    case "list": return [s.heading, ...s.items.map((i) => i.text)];
-    case "comparison": return [s.heading, s.left.label, ...s.left.points, s.right.label, ...s.right.points];
-    case "diagram": return [s.heading, ...s.nodes.map((n) => n.label), s.caption ?? ""];
-    default: return [s.heading, s.sub ?? ""];
+    case "text-visual":
+      return [s.heading, s.body];
+    case "list":
+      return [s.heading, ...s.items.map((i) => i.text)];
+    case "comparison":
+      return [s.heading, s.left.label, ...s.left.points, s.right.label, ...s.right.points];
+    case "diagram":
+      return [s.heading, ...s.nodes.map((n) => n.label), s.caption ?? ""];
+    default:
+      return [s.heading, s.sub ?? ""];
   }
 };
 /** Half a second, plus one second for every 25 letters. */
@@ -83,22 +137,37 @@ export const storyboardSchema = z
     palette: z.enum(keysOf(PALETTES)).default("indigo"),
     music: z.boolean().default(true),
     sounds: z.boolean().default(true),
+    /** A Gemini voice, or a Microsoft voice whose name ends in "Neural". */
+    voice: z
+      .string()
+      .regex(/^[A-Za-z0-9-]+$/, 'use a voice name such as "Puck" or "en-US-AndrewMultilingualNeural"')
+      .default("Puck"),
+    /** How a Gemini voice should read. */
+    voiceStyle: text(300).default("Warm and lively, like telling a friend something interesting, at a slightly brisk pace"),
+    /** Shows the spoken words at the bottom. Only used when a scene has `say`. */
+    captions: z.boolean().default(true),
     scenes: z.array(sceneSchema).min(1, "needs at least 1 scene"),
   })
   .superRefine((board, ctx) => {
     const seen = new Set<string>();
     board.scenes.forEach((s, i) => {
-      if (seen.has(s.id)) ctx.addIssue({ code: "custom", path: ["scenes", i, "id"], message: `"${s.id}" is used twice. Every scene needs its own id` });
+      if (seen.has(s.id))
+        ctx.addIssue({ code: "custom", path: ["scenes", i, "id"], message: `"${s.id}" is used twice. Every scene needs its own id` });
       seen.add(s.id);
       const need = readingTime(s);
-      if (s.duration < need) ctx.addIssue({ code: "custom", path: ["scenes", i, "duration"], message: `${s.duration} seconds is too short to read the text. Use at least ${need}, or cut words` });
+      if (s.duration < need)
+        ctx.addIssue({
+          code: "custom",
+          path: ["scenes", i, "duration"],
+          message: `${s.duration} seconds is too short to read the text. Use at least ${need}, or cut words`,
+        });
     });
   });
 
 /** What you write in the JSON file: fields with a default may be left out. */
 export type StoryboardInput = z.input<typeof storyboardSchema>;
 /** The same storyboard after checking, with every default filled in. */
-export type Storyboard = z.output<typeof storyboardSchema>;
+export type Storyboard = z.output<typeof storyboardSchema> & { track?: VoiceTrack | null };
 export type Scene = Storyboard["scenes"][number];
 export type SceneOf<T extends Scene["type"]> = Extract<Scene, { type: T }>;
 
@@ -127,7 +196,9 @@ const where = (path: PropertyKey[], data: unknown) => {
     at = at && typeof at === "object" ? (at as Record<PropertyKey, unknown>)[key] : undefined;
     if (typeof key !== "number") return void (typeof path[i + 1] === "number" ? null : parts.push(String(key)));
     const id = (at as { id?: unknown } | undefined)?.id;
-    parts.push(path[i - 1] === "scenes" ? `scene ${key + 1}${typeof id === "string" ? ` ("${id}")` : ""}` : `${String(path[i - 1])} ${key + 1}`);
+    parts.push(
+      path[i - 1] === "scenes" ? `scene ${key + 1}${typeof id === "string" ? ` ("${id}")` : ""}` : `${String(path[i - 1])} ${key + 1}`,
+    );
   });
   return parts.join(" > ") || "storyboard";
 };
@@ -135,6 +206,8 @@ const where = (path: PropertyKey[], data: unknown) => {
 /** zod's own wording is a bit technical, so the common cases get plainer words. */
 const explain = (issue: z.core.$ZodIssue) => {
   if (issue.code === "invalid_type" && issue.message.endsWith("undefined")) return "is missing";
+  if (issue.code === "invalid_union" && issue.path.at(-1) === "type")
+    return `use one of these: ${sceneSchema.options.map((o) => o.shape.type.value).join(", ")}`;
   if (issue.code === "unrecognized_keys") return `unknown field ${issue.keys.map((k) => `"${k}"`).join(", ")}. Check the spelling`;
   return issue.message;
 };

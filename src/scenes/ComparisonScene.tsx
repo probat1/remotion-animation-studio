@@ -49,16 +49,53 @@ export const ComparisonScene: React.FC<{ scene: SceneOf<"comparison">; duration:
               <Canvas>
                 <Picture name={side.visual} at={at + 4} {...pic} />
               </Canvas>
-              {side.points.map((point, i) => <Text key={i} text={point} font="body" color={C.ink} align={wide ? "center" : "left"} x={list.x} y={list.y + i * list.h} w={list.w} h={list.h} size={type("label")} />)}
-              <Tag text={side.label} x={x + w / 2} y={y} w={w * 0.72} h={tagH} color={tag} ink={side.verdict === "none" ? C.ink : C.white} size={type("item")} />
+              {side.points.map((point, i) => (
+                <Text
+                  key={i}
+                  text={point}
+                  font="body"
+                  color={C.ink}
+                  align={wide ? "center" : "left"}
+                  x={list.x}
+                  y={list.y + i * list.h}
+                  w={list.w}
+                  h={list.h}
+                  size={type("label")}
+                />
+              ))}
+              <Tag
+                text={side.label}
+                x={x + w / 2}
+                y={y}
+                w={w * 0.72}
+                h={tagH}
+                color={tag}
+                ink={side.verdict === "none" ? C.ink : C.white}
+                size={type("item")}
+              />
               {/* The tick or cross sits on the end of the label, away from the text. */}
-              {side.verdict !== "none" ? <Canvas><Picture name={side.verdict === "good" ? "tick" : "cross"} at={at + 14} x={x + w * 0.86 + SPACE.s} y={y} w={tagH} h={tagH} /></Canvas> : null}
+              {side.verdict !== "none" ? (
+                <Canvas>
+                  <Picture
+                    name={side.verdict === "good" ? "tick" : "cross"}
+                    at={at + 14}
+                    x={x + w * 0.86 + SPACE.s}
+                    y={y}
+                    w={tagH}
+                    h={tagH}
+                  />
+                </Canvas>
+              ) : null}
             </PopIn>
             <Sound cue="item" at={at} />
           </React.Fragment>
         );
       })}
-      {frame >= atVs ? <Canvas><VsBadge c={C.bad} {...vs} s={(wide ? 0.8 : 0.6) * (2.2 - 1.2 * sp(frame, atVs, HEAVY_IMPACT))} /></Canvas> : null}
+      {frame >= atVs ? (
+        <Canvas>
+          <VsBadge c={C.bad} {...vs} s={(wide ? 0.8 : 0.6) * (2.2 - 1.2 * sp(frame, atVs, HEAVY_IMPACT))} />
+        </Canvas>
+      ) : null}
       <Sound cue="versus" at={atVs} />
     </SceneFrame>
   );

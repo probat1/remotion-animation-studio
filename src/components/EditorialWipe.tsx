@@ -50,15 +50,21 @@ export interface Shot {
 /** Plays an SFX file from public/sfx at a local frame. */
 export const Sfx: React.FC<SfxCue> = ({ at, s, v = 0.5, loop, dur }) => (
   <Sequence from={Math.round(at)} durationInFrames={dur ? Math.round(dur) : undefined} layout="none">
-    <Audio src={staticFile(`sfx/${s}.wav`)} volume={v} loop={loop} />
+    <Audio src={staticFile(`sfx/${s}.mp3`)} volume={v} loop={loop} />
   </Sequence>
 );
 
 /** Ambient bed with smooth fade in/out (J-cut friendly: can start before a shot). */
-export const Ambience: React.FC<{ s: string; from: number; dur: number; v?: number; fade?: number }> = ({ s, from, dur, v = 0.25, fade = 30 }) => (
+export const Ambience: React.FC<{ s: string; from: number; dur: number; v?: number; fade?: number }> = ({
+  s,
+  from,
+  dur,
+  v = 0.25,
+  fade = 30,
+}) => (
   <Sequence from={Math.round(from)} durationInFrames={Math.max(1, Math.round(dur))} layout="none">
     <Audio
-      src={staticFile(`sfx/${s}.wav`)}
+      src={staticFile(`sfx/${s}.mp3`)}
       loop
       volume={(f) => {
         const a = Math.min(1, f / fade);
@@ -147,7 +153,7 @@ export const ShotStack: React.FC<{ shots: Shot[]; duration: number; accent?: str
         const to = i + 1 < sorted.length ? sorted[i + 1].from : duration;
         const next = sorted[i + 1];
         const nextTr = next?.tr ?? "cut";
-        const nextTrF = next ? next.trFrames ?? TR_FRAMES[nextTr] : 0;
+        const nextTrF = next ? (next.trFrames ?? TR_FRAMES[nextTr]) : 0;
         const start = Math.max(0, shot.from);
         const len = Math.max(1, to - start + nextTrF);
         if (frame < start - 1 || frame >= start + len) {
@@ -178,7 +184,14 @@ export const ShotStack: React.FC<{ shots: Shot[]; duration: number; accent?: str
               {visible ? (
                 <AbsoluteFill style={style}>
                   {shot.render(to - start)}
-                  {tr === "whip" && pRaw < 1 ? <AbsoluteFill style={{ background: "linear-gradient(90deg, rgba(255,255,255,0.0), rgba(255,255,255,0.18), rgba(255,255,255,0))", opacity: 1 - pRaw }} /> : null}
+                  {tr === "whip" && pRaw < 1 ? (
+                    <AbsoluteFill
+                      style={{
+                        background: "linear-gradient(90deg, rgba(255,255,255,0.0), rgba(255,255,255,0.18), rgba(255,255,255,0))",
+                        opacity: 1 - pRaw,
+                      }}
+                    />
+                  ) : null}
                 </AbsoluteFill>
               ) : null}
               {auto ? <Sfx at={Math.max(0, -6)} s={auto.s} v={auto.v} /> : null}
@@ -191,7 +204,9 @@ export const ShotStack: React.FC<{ shots: Shot[]; duration: number; accent?: str
                 <AccentEdge tr={tr} p={p} color={shot.accent ?? accent} />
               </Sequence>
             ) : null}
-            {tr === "flash" && i > 0 && local >= 0 && local < trF ? <AbsoluteFill style={{ background: "#fff", opacity: 1 - local / trF }} /> : null}
+            {tr === "flash" && i > 0 && local >= 0 && local < trF ? (
+              <AbsoluteFill style={{ background: "#fff", opacity: 1 - local / trF }} />
+            ) : null}
           </React.Fragment>
         );
       })}
@@ -200,7 +215,11 @@ export const ShotStack: React.FC<{ shots: Shot[]; duration: number; accent?: str
 };
 
 /** Scene-entry transition overlay: plays over the first frames of a scene. */
-export const SceneEntry: React.FC<{ kind: "fade" | "diag" | "iris" | "dissolve" | "cut" | "blackout"; frames?: number; color?: string }> = ({ kind, frames = 30, color = "#000" }) => {
+export const SceneEntry: React.FC<{
+  kind: "fade" | "diag" | "iris" | "dissolve" | "cut" | "blackout";
+  frames?: number;
+  color?: string;
+}> = ({ kind, frames = 30, color = "#000" }) => {
   const frame = useCurrentFrame();
   if (kind === "cut" || frame >= frames) return null;
   const p = SMOOTH_REVEAL(Math.min(1, frame / frames));

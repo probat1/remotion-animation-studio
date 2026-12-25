@@ -108,7 +108,7 @@ Import them from their file and place them with `x`, `y` and `s` (scale). Most s
 <Taxi x={700} y={1720} run={1} flip />
 ```
 
-A sound effect, using any file name from `public/sfx`:
+A sound effect, using any file name from `public/sfx` without `.mp3`:
 
 ```tsx
 <Sfx at={wf(sc, "castle")} s="stamp_thud" v={0.5} />

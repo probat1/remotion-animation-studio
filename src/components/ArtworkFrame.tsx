@@ -38,7 +38,19 @@ export const ArtworkFrame: React.FC<{
     ? Array.from({ length: 4 }).map((_, i) => {
         const seed = `scr-${i}-${Math.floor(frame / 3)}`;
         if (random(seed) < 0.45) return null;
-        return <div key={i} style={{ position: "absolute", left: `${random(seed + "x") * 100}%`, top: 0, bottom: 0, width: 1.5, background: "rgba(255,245,220,0.55)" }} />;
+        return (
+          <div
+            key={i}
+            style={{
+              position: "absolute",
+              left: `${random(seed + "x") * 100}%`,
+              top: 0,
+              bottom: 0,
+              width: 1.5,
+              background: "rgba(255,245,220,0.55)",
+            }}
+          />
+        );
       })
     : null;
   return (
@@ -57,7 +69,15 @@ export const ArtworkFrame: React.FC<{
       }}
     >
       <div style={{ position: "relative", width: w, height: h, overflow: "hidden", background: "#1a1410" }}>
-        <div style={{ position: "absolute", inset: 0, transform: `translate(${jx}px, ${jy}px)`, filter: sepia ? "sepia(0.85) contrast(1.05) brightness(0.95)" : undefined, opacity: flicker }}>
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            transform: `translate(${jx}px, ${jy}px)`,
+            filter: sepia ? "sepia(0.85) contrast(1.05) brightness(0.95)" : undefined,
+            opacity: flicker,
+          }}
+        >
           {children}
         </div>
         {scratches}

@@ -7,6 +7,7 @@
       "id": "title",
       "type": "title",
       "duration": 4,
+      "say": "This LED is about to have a very bad day, unless it gets one tiny part.",
       "heading": "Why every LED needs a *resistor*",
       "sub": "A tiny part that saves lives. LED lives.",
       "visual": "led",
@@ -16,6 +17,7 @@
       "id": "one-way",
       "type": "text-visual",
       "duration": 7,
+      "say": "An LED is a one-way street. Current goes in the long leg and comes out of the short one. But once it gets past about 2 volts, a red LED stops holding back, and the current shoots up.",
       "heading": "An LED is a *one-way* street",
       "body": "Current flows from the long leg to the short leg. Above about 2 volts, a red LED lets a lot of it through.",
       "visual": "scientist2",
@@ -27,6 +29,7 @@
       "id": "with-without",
       "type": "comparison",
       "duration": 8,
+      "say": "Put it straight on a 9 volt battery, and it gets hot, flashes, and dies. Add a resistor, and the current stays near 18 milliamps. Same battery. Very different ending.",
       "heading": "Same battery, two *endings*",
       "left": { "label": "No resistor", "visual": "ledBurnt", "points": ["Too much current", "Gets hot and dies"], "verdict": "bad" },
       "right": { "label": "With resistor", "visual": "led", "points": ["About 18 milliamps", "Shines for years"], "verdict": "good" }
@@ -35,6 +38,7 @@
       "id": "circuit",
       "type": "diagram",
       "duration": 8,
+      "say": "Here is the whole circuit. Battery, switch, resistor, LED, and back to the battery. Break that loop anywhere, and the light goes out.",
       "heading": "The whole *circuit*",
       "nodes": [
         { "label": "9V battery", "visual": "battery" },
@@ -51,6 +55,7 @@
       "id": "pick-one",
       "type": "list",
       "duration": 9,
+      "say": "Picking the resistor takes three steps. 9 volts minus the 2 the LED uses leaves 7. Divide 7 by 0.02 amps, and you get 350 ohms. Then take the next common size up, which is 390.",
       "heading": "Pick yours in *3 steps*",
       "items": [
         { "text": "Battery minus LED: 9V - 2V = 7V", "visual": "battery" },
@@ -64,6 +69,7 @@
       "id": "outro",
       "type": "outro",
       "duration": 4,
+      "say": "One cheap resistor, one happy LED. Now go and build it.",
       "heading": "One resistor. *Happy LED.*",
       "sub": "Now go and build it",
       "visual": "robot",

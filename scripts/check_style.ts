@@ -14,13 +14,18 @@ import { TIMING } from "../src/theme/motion";
 
 const problems: string[] = [];
 const filesIn = (dir: string): string[] =>
-  fs.readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? filesIn(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+  fs
+    .readdirSync(dir, { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? filesIn(path.join(dir, e.name)) : [path.join(dir, e.name)]));
 /** Calls `report` for every line of a file that matches the pattern. */
 const scan = (file: string, pattern: RegExp, why: string) =>
-  fs.readFileSync(file, "utf8").split(/\r?\n/).forEach((line, i) => {
-    const hit = line.match(pattern);
-    if (hit) problems.push(`${file}:${i + 1} ${why}: ${hit[0]}`);
-  });
+  fs
+    .readFileSync(file, "utf8")
+    .split(/\r?\n/)
+    .forEach((line, i) => {
+      const hit = line.match(pattern);
+      if (hit) problems.push(`${file}:${i + 1} ${why}: ${hit[0]}`);
+    });
 
 // 1. No colours outside the theme. Drawings in src/components are the exception.
 for (const file of [...filesIn("src/scenes"), ...filesIn("src/storyboard"), "src/kit.tsx", "src/wide.tsx"])
@@ -28,7 +33,11 @@ for (const file of [...filesIn("src/scenes"), ...filesIn("src/storyboard"), "src
 
 // 2. Every frame must depend only on useCurrentFrame().
 for (const file of filesIn("src").filter((f) => /\.tsx?$/.test(f)))
-  scan(file, /\b(transition|animation)(Name|Duration|Property)?:\s*["'`]|@keyframes|Math\.random|requestAnimationFrame|setTimeout|setInterval/, "motion that is not driven by the frame");
+  scan(
+    file,
+    /\b(transition|animation)(Name|Duration|Property)?:\s*["'`]|@keyframes|Math\.random|requestAnimationFrame|setTimeout|setInterval/,
+    "motion that is not driven by the frame",
+  );
 
 // 3. STYLE.md and the theme agree.
 const guide = fs.readFileSync("STYLE.md", "utf8");
@@ -37,14 +46,20 @@ for (const [name, p] of Object.entries(PALETTES)) {
   for (const colour of [...p.sky, p.accent, p.accent2, p.paper, p.ink])
     if (!row.includes(colour)) problems.push(`STYLE.md: palette "${name}" is missing ${colour}`);
 }
-const known = new Set([...Object.values(C), ...Object.values(ACT_PALETTES).flatMap((p) => [...p.sky, ...Object.values(p).filter((v) => typeof v === "string")])]);
-for (const colour of guide.match(/#[0-9a-fA-F]{6}\b/g) ?? []) if (!known.has(colour)) problems.push(`STYLE.md: ${colour} is not in src/theme/colors.ts`);
+const known = new Set([
+  ...Object.values(C),
+  ...Object.values(ACT_PALETTES).flatMap((p) => [...p.sky, ...Object.values(p).filter((v) => typeof v === "string")]),
+]);
+for (const colour of guide.match(/#[0-9a-fA-F]{6}\b/g) ?? [])
+  if (!known.has(colour)) problems.push(`STYLE.md: ${colour} is not in src/theme/colors.ts`);
 for (const [name, frames] of Object.entries(TIMING))
-  if (Number.isInteger(frames) && !guide.includes(`| \`${name}\` | ${frames} |`)) problems.push(`STYLE.md: timing "${name}" should be ${frames}`);
+  if (Number.isInteger(frames) && !guide.includes(`| \`${name}\` | ${frames} |`))
+    problems.push(`STYLE.md: timing "${name}" should be ${frames}`);
 
 // 4. Agents pick names from this page, so none may be missing.
 const names = fs.readFileSync("docs/STORYBOARD.md", "utf8");
-for (const name of [...VISUAL_NAMES, ...BACKGROUNDS]) if (!names.includes(`\`${name}\``)) problems.push(`docs/STORYBOARD.md: "${name}" is missing`);
+for (const name of [...VISUAL_NAMES, ...BACKGROUNDS])
+  if (!names.includes(`\`${name}\``)) problems.push(`docs/STORYBOARD.md: "${name}" is missing`);
 
 if (problems.length) {
   console.error(`STYLE PROBLEMS (${problems.length}):\n  - ${problems.join("\n  - ")}`);

@@ -1,0 +1,7 @@
+src/timing.ts
+src/captions.ts
+src/physics.json
+package-lock.json
+*.md
+scripts/cache/
+scripts/script.json

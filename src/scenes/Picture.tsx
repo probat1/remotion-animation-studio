@@ -169,8 +169,18 @@ export const Picture: React.FC<PictureProps> = ({ name, x, y, w, h, at = 0, pose
   const Drawing = drawing && DRAWINGS[drawing];
   return (
     <g transform={`translate(${x} ${y + float}) scale(${fit}) translate(${-left - bw / 2} ${-top - bh / 2})`}>
-      {Drawing ? <Drawing /> : (
-        <PuppetCharacter id={name} look={LOOKS[name]} x={0} y={0} expression={expression} {...(pose && HANDS_UP.includes(pose) ? { hold: "none", holdLeft: "none" } : {})} {...(pose ? { poseAt: (f: number) => mixPose(POSES.idle, POSES[pose], sp(f, at + 8, COMIC_SNAP)) } : {})} />
+      {Drawing ? (
+        <Drawing />
+      ) : (
+        <PuppetCharacter
+          id={name}
+          look={LOOKS[name]}
+          x={0}
+          y={0}
+          expression={expression}
+          {...(pose && HANDS_UP.includes(pose) ? { hold: "none", holdLeft: "none" } : {})}
+          {...(pose ? { poseAt: (f: number) => mixPose(POSES.idle, POSES[pose], sp(f, at + 8, COMIC_SNAP)) } : {})}
+        />
       )}
     </g>
   );

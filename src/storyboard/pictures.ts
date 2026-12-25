@@ -139,8 +139,30 @@ export type PictureName = keyof typeof PICTURES;
 
 /** The sets a storyboard can use as a background, plus two plain ones. */
 export const SET_NAMES = [
-  "Classroom", "HospitalRoom", "Kitchen", "LivingRoom", "ThroneRoom", "ScienceLab", "Museum", "SpaceshipBridge", "CityStreet", "Beach", "Farm", "Desert",
-  "NightLot", "Campus", "LibraryInterior", "NightAlley", "Highway", "DeepForest", "Office", "Bedroom", "Bar", "LakePark", "Courtroom", "Suburb",
+  "Classroom",
+  "HospitalRoom",
+  "Kitchen",
+  "LivingRoom",
+  "ThroneRoom",
+  "ScienceLab",
+  "Museum",
+  "SpaceshipBridge",
+  "CityStreet",
+  "Beach",
+  "Farm",
+  "Desert",
+  "NightLot",
+  "Campus",
+  "LibraryInterior",
+  "NightAlley",
+  "Highway",
+  "DeepForest",
+  "Office",
+  "Bedroom",
+  "Bar",
+  "LakePark",
+  "Courtroom",
+  "Suburb",
 ] as const;
 export type SetName = (typeof SET_NAMES)[number];
 export const BACKGROUNDS = ["rays", "sky", ...SET_NAMES] as const;

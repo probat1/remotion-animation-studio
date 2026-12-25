@@ -13,13 +13,13 @@ let gid = 0;
 const useId = (p: string) => React.useMemo(() => `${p}-${gid++}`, [p]);
 
 /* ------------------------------------------------------------------ sky */
-export const Sky: React.FC<{ pal: Palette; stars?: number; moon?: [number, number] | null; sun?: [number, number] | null; horizon?: number }> = ({
-  pal,
-  stars = 70,
-  moon = null,
-  sun = null,
-  horizon = 760,
-}) => {
+export const Sky: React.FC<{
+  pal: Palette;
+  stars?: number;
+  moon?: [number, number] | null;
+  sun?: [number, number] | null;
+  horizon?: number;
+}> = ({ pal, stars = 70, moon = null, sun = null, horizon = 760 }) => {
   const frame = useCurrentFrame();
   const id = useId("sky");
   return (
@@ -36,10 +36,12 @@ export const Sky: React.FC<{ pal: Palette; stars?: number; moon?: [number, numbe
         </radialGradient>
       </defs>
       <rect x={-600} y={-300} width={W + 1200} height={horizon + 300} fill={`url(#${id})`} />
+      {/* Below the horizon too: the camera moves the ground more than the sky, which would open a black gap. */}
+      <rect x={-600} y={horizon - 1} width={W + 1200} height={400} fill={pal.sky[2]} />
       {Array.from({ length: stars }).map((_, i) => {
         const x = random(`st-x-${i}`) * (W + 1000) - 500;
         const y = random(`st-y-${i}`) * horizon * 0.7;
-        const tw = 0.35 + 0.65 * Math.abs(Math.sin(frame / FPS * (0.6 + random(`st-t-${i}`) * 1.6) + i));
+        const tw = 0.35 + 0.65 * Math.abs(Math.sin((frame / FPS) * (0.6 + random(`st-t-${i}`) * 1.6) + i));
         return <circle key={i} cx={x} cy={y} r={0.8 + random(`st-r-${i}`) * 1.6} fill="#FFFFFF" opacity={tw * 0.8} />;
       })}
       {moon ? (
@@ -76,11 +78,22 @@ export const Skyline: React.FC<{ color: string; y?: number; seed?: string; windo
     const w = 70 + random(`${seed}-w-${i}`) * 120;
     const h = (120 + random(`${seed}-h-${i}`) * 300) * tall;
     els.push(<rect key={`b${i}`} x={x} y={y - h} width={w} height={h + 400} fill={color} />);
-    if (random(`${seed}-ant-${i}`) > 0.75) els.push(<rect key={`a${i}`} x={x + w / 2 - 2} y={y - h - 40} width={4} height={40} fill={color} />);
+    if (random(`${seed}-ant-${i}`) > 0.75)
+      els.push(<rect key={`a${i}`} x={x + w / 2 - 2} y={y - h - 40} width={4} height={40} fill={color} />);
     for (let r = 0; r < Math.floor(h / 34); r++) {
       for (let c = 0; c < Math.floor(w / 26); c++) {
         if (random(`${seed}-win-${i}-${r}-${c}`) < lit)
-          els.push(<rect key={`w${i}-${r}-${c}`} x={x + 10 + c * 26} y={y - h + 16 + r * 34} width={12} height={16} fill={windowColor} opacity={0.75} />);
+          els.push(
+            <rect
+              key={`w${i}-${r}-${c}`}
+              x={x + 10 + c * 26}
+              y={y - h + 16 + r * 34}
+              width={12}
+              height={16}
+              fill={windowColor}
+              opacity={0.75}
+            />,
+          );
       }
     }
     x += w + 6;
@@ -90,15 +103,15 @@ export const Skyline: React.FC<{ color: string; y?: number; seed?: string; windo
 };
 
 /* ------------------------------------------------------------------ forest */
-export const Pines: React.FC<{ color: string; y: number; seed?: string; size?: number; density?: number; shade?: string; span?: [number, number] }> = ({
-  color,
-  y,
-  seed = "pine",
-  size = 1,
-  density = 1,
-  shade,
-  span = [-700, W + 700],
-}) => {
+export const Pines: React.FC<{
+  color: string;
+  y: number;
+  seed?: string;
+  size?: number;
+  density?: number;
+  shade?: string;
+  span?: [number, number];
+}> = ({ color, y, seed = "pine", size = 1, density = 1, shade, span = [-700, W + 700] }) => {
   const els: React.ReactNode[] = [];
   const step = 70 / density;
   let i = 0;
@@ -109,8 +122,16 @@ export const Pines: React.FC<{ color: string; y: number; seed?: string; size?: n
     els.push(
       <g key={i}>
         <rect x={x - 6 * size} y={yy - 30 * size} width={12 * size} height={40 * size} fill={shade ?? color} />
-        <path d={`M ${x} ${yy - h} L ${x + w / 2} ${yy - h * 0.55} L ${x + w * 0.3} ${yy - h * 0.55} L ${x + w * 0.62} ${yy - h * 0.12} L ${x + w * 0.38} ${yy - h * 0.12} L ${x + w * 0.75} ${yy + 4} L ${x - w * 0.75} ${yy + 4} L ${x - w * 0.38} ${yy - h * 0.12} L ${x - w * 0.62} ${yy - h * 0.12} L ${x - w * 0.3} ${yy - h * 0.55} L ${x - w / 2} ${yy - h * 0.55} Z`} fill={color} />
-        {shade ? <path d={`M ${x} ${yy - h} L ${x + w / 2} ${yy - h * 0.55} L ${x + w * 0.3} ${yy - h * 0.55} L ${x + w * 0.62} ${yy - h * 0.12} L ${x + w * 0.38} ${yy - h * 0.12} L ${x + w * 0.75} ${yy + 4} L ${x} ${yy + 4} Z`} fill={shade} /> : null}
+        <path
+          d={`M ${x} ${yy - h} L ${x + w / 2} ${yy - h * 0.55} L ${x + w * 0.3} ${yy - h * 0.55} L ${x + w * 0.62} ${yy - h * 0.12} L ${x + w * 0.38} ${yy - h * 0.12} L ${x + w * 0.75} ${yy + 4} L ${x - w * 0.75} ${yy + 4} L ${x - w * 0.38} ${yy - h * 0.12} L ${x - w * 0.62} ${yy - h * 0.12} L ${x - w * 0.3} ${yy - h * 0.55} L ${x - w / 2} ${yy - h * 0.55} Z`}
+          fill={color}
+        />
+        {shade ? (
+          <path
+            d={`M ${x} ${yy - h} L ${x + w / 2} ${yy - h * 0.55} L ${x + w * 0.3} ${yy - h * 0.55} L ${x + w * 0.62} ${yy - h * 0.12} L ${x + w * 0.38} ${yy - h * 0.12} L ${x + w * 0.75} ${yy + 4} L ${x} ${yy + 4} Z`}
+            fill={shade}
+          />
+        ) : null}
       </g>,
     );
     i++;
@@ -118,7 +139,13 @@ export const Pines: React.FC<{ color: string; y: number; seed?: string; size?: n
   return <Svg>{els}</Svg>;
 };
 
-export const Mountains: React.FC<{ color: string; y: number; snow?: string; seed?: string; height?: number }> = ({ color, y, snow, seed = "mt", height = 380 }) => {
+export const Mountains: React.FC<{ color: string; y: number; snow?: string; seed?: string; height?: number }> = ({
+  color,
+  y,
+  snow,
+  seed = "mt",
+  height = 380,
+}) => {
   const pts: string[] = [];
   const caps: React.ReactNode[] = [];
   let x = -800;
@@ -131,7 +158,13 @@ export const Mountains: React.FC<{ color: string; y: number; snow?: string; seed
     if (snow) {
       const px = x + w / 2;
       const py = y - peakH;
-      caps.push(<path key={i} d={`M ${px} ${py} L ${px + w * 0.16} ${py + peakH * 0.22} L ${px + w * 0.05} ${py + peakH * 0.18} L ${px - w * 0.04} ${py + peakH * 0.26} L ${px - w * 0.16} ${py + peakH * 0.22} Z`} fill={snow} />);
+      caps.push(
+        <path
+          key={i}
+          d={`M ${px} ${py} L ${px + w * 0.16} ${py + peakH * 0.22} L ${px + w * 0.05} ${py + peakH * 0.18} L ${px - w * 0.04} ${py + peakH * 0.26} L ${px - w * 0.16} ${py + peakH * 0.22} Z`}
+          fill={snow}
+        />,
+      );
     }
     pts.push(`${x + w},${y - peakH * 0.25}`);
     x += w;
@@ -163,7 +196,7 @@ export const Road: React.FC<{ y: number; h?: number; color?: string; lineColor?:
   wet,
 }) => {
   const frame = useCurrentFrame();
-  const off = ((frame * speed) % 220 + 220) % 220;
+  const off = (((frame * speed) % 220) + 220) % 220;
   return (
     <Svg>
       <rect x={-800} y={y} width={W + 1600} height={h} fill={color} />
@@ -177,16 +210,16 @@ export const Road: React.FC<{ y: number; h?: number; color?: string; lineColor?:
 };
 
 /* ------------------------------------------------------------------ lights */
-export const StreetLamp: React.FC<{ x: number; y: number; h?: number; color?: string; glow?: string; on?: number; cone?: boolean; flicker?: boolean }> = ({
-  x,
-  y,
-  h = 520,
-  color = "#1A1620",
-  glow = "#FFD27A",
-  on = 1,
-  cone = true,
-  flicker,
-}) => {
+export const StreetLamp: React.FC<{
+  x: number;
+  y: number;
+  h?: number;
+  color?: string;
+  glow?: string;
+  on?: number;
+  cone?: boolean;
+  flicker?: boolean;
+}> = ({ x, y, h = 520, color = "#1A1620", glow = "#FFD27A", on = 1, cone = true, flicker }) => {
   const frame = useCurrentFrame();
   const id = useId("lamp");
   const fl = flicker ? (random(`fl-${Math.floor(frame / 3)}-${x}`) > 0.92 ? 0.35 : 1) : 1;
@@ -215,7 +248,15 @@ export const StreetLamp: React.FC<{ x: number; y: number; h?: number; color?: st
   );
 };
 
-export const LightCone: React.FC<{ x: number; y: number; w: number; h: number; color: string; opacity?: number; angle?: number }> = ({ x, y, w, h, color, opacity = 0.35, angle = 0 }) => {
+export const LightCone: React.FC<{ x: number; y: number; w: number; h: number; color: string; opacity?: number; angle?: number }> = ({
+  x,
+  y,
+  w,
+  h,
+  color,
+  opacity = 0.35,
+  angle = 0,
+}) => {
   const id = useId("cone");
   return (
     <Svg>
@@ -225,13 +266,25 @@ export const LightCone: React.FC<{ x: number; y: number; w: number; h: number; c
           <stop offset="1" stopColor={color} stopOpacity={0} />
         </linearGradient>
       </defs>
-      <path d={`M ${x - 14} ${y} L ${x + 14} ${y} L ${x + w / 2} ${y + h} L ${x - w / 2} ${y + h} Z`} fill={`url(#${id})`} transform={`rotate(${angle} ${x} ${y})`} />
+      <path
+        d={`M ${x - 14} ${y} L ${x + 14} ${y} L ${x + w / 2} ${y + h} L ${x - w / 2} ${y + h} Z`}
+        fill={`url(#${id})`}
+        transform={`rotate(${angle} ${x} ${y})`}
+      />
     </Svg>
   );
 };
 
 /* ------------------------------------------------------------------ architecture */
-export const BrickWall: React.FC<{ x: number; y: number; w: number; h: number; color: string; mortar?: string; seed?: string }> = ({ x, y, w, h, color, mortar = "#00000033", seed = "brick" }) => {
+export const BrickWall: React.FC<{ x: number; y: number; w: number; h: number; color: string; mortar?: string; seed?: string }> = ({
+  x,
+  y,
+  w,
+  h,
+  color,
+  mortar = "#00000033",
+  seed = "brick",
+}) => {
   const id = useId("brick");
   return (
     <Svg>
@@ -243,7 +296,15 @@ export const BrickWall: React.FC<{ x: number; y: number; w: number; h: number; c
       </defs>
       <rect x={x} y={y} width={w} height={h} fill={`url(#${id})`} />
       {Array.from({ length: 16 }).map((_, i) => (
-        <rect key={i} x={x + random(`${seed}-x${i}`) * (w - 60)} y={y + Math.floor(random(`${seed}-y${i}`) * (h / 16)) * 16} width={28} height={13} fill="#000" opacity={0.08} />
+        <rect
+          key={i}
+          x={x + random(`${seed}-x${i}`) * (w - 60)}
+          y={y + Math.floor(random(`${seed}-y${i}`) * (h / 16)) * 16}
+          width={28}
+          height={13}
+          fill="#000"
+          opacity={0.08}
+        />
       ))}
     </Svg>
   );
@@ -268,7 +329,9 @@ export const Room: React.FC<{ wall: string; wall2?: string; floor: string; floor
       </defs>
       <rect x={-800} y={-300} width={W + 1600} height={floorY + 300} fill={`url(#${id})`} />
       {stripes
-        ? Array.from({ length: 40 }).map((_, i) => <rect key={i} x={-800 + i * 90} y={-300} width={34} height={floorY + 300} fill="#000" opacity={0.04} />)
+        ? Array.from({ length: 40 }).map((_, i) => (
+            <rect key={i} x={-800 + i * 90} y={-300} width={34} height={floorY + 300} fill="#000" opacity={0.04} />
+          ))
         : null}
       {wainscot ? <rect x={-800} y={floorY - 220} width={W + 1600} height={220} fill={wainscot} /> : null}
       {wainscot ? <rect x={-800} y={floorY - 226} width={W + 1600} height={10} fill="#000" opacity={0.18} /> : null}
@@ -313,7 +376,14 @@ export const WindowFrame: React.FC<{
   );
 };
 
-export const Bookshelf: React.FC<{ x: number; y: number; w: number; h: number; seed?: string; wood?: string }> = ({ x, y, w, h, seed = "shelf", wood = "#5A3A28" }) => {
+export const Bookshelf: React.FC<{ x: number; y: number; w: number; h: number; seed?: string; wood?: string }> = ({
+  x,
+  y,
+  w,
+  h,
+  seed = "shelf",
+  wood = "#5A3A28",
+}) => {
   const rows = Math.floor(h / 120);
   const els: React.ReactNode[] = [];
   const cols = ["#8C2F2B", "#2F4E7A", "#C9A36B", "#3F6B4A", "#6B4A7A", "#B8612F", "#E9DCC2", "#3A3A44"];
@@ -325,7 +395,15 @@ export const Bookshelf: React.FC<{ x: number; y: number; w: number; h: number; s
       const bh = 70 + random(`${seed}-bh-${r}-${k}`) * 36;
       const lean = random(`${seed}-l-${r}-${k}`) > 0.94 ? 8 : 0;
       els.push(
-        <rect key={`${r}-${k}`} x={bx} y={y + r * 120 + 116 - bh} width={bw} height={bh} fill={cols[Math.floor(random(`${seed}-c-${r}-${k}`) * cols.length)]} transform={lean ? `rotate(${lean} ${bx} ${y + r * 120 + 116})` : undefined} />,
+        <rect
+          key={`${r}-${k}`}
+          x={bx}
+          y={y + r * 120 + 116 - bh}
+          width={bw}
+          height={bh}
+          fill={cols[Math.floor(random(`${seed}-c-${r}-${k}`) * cols.length)]}
+          transform={lean ? `rotate(${lean} ${bx} ${y + r * 120 + 116})` : undefined}
+        />,
       );
       bx += bw + 2;
       k++;
@@ -365,7 +443,28 @@ export const Facade: React.FC<{
   gable?: boolean;
   brick?: boolean;
   blinds?: number[];
-}> = ({ x, y, w, h, color, shade, roof, rows = 3, cols = 5, litSeed = "fac", lit = 0.5, windowLit = "#FFD27A", windowDark = "#1D2236", door = true, columns, sign, signColor = "#F3E6C8", gable, brick, blinds }) => {
+}> = ({
+  x,
+  y,
+  w,
+  h,
+  color,
+  shade,
+  roof,
+  rows = 3,
+  cols = 5,
+  litSeed = "fac",
+  lit = 0.5,
+  windowLit = "#FFD27A",
+  windowDark = "#1D2236",
+  door = true,
+  columns,
+  sign,
+  signColor = "#F3E6C8",
+  gable,
+  brick,
+  blinds,
+}) => {
   const els: React.ReactNode[] = [];
   const ww = (w - 80) / cols;
   const wh = (h - 120) / rows;
@@ -401,7 +500,11 @@ export const Facade: React.FC<{
           ))}
         </g>
       ) : null}
-      {gable ? <path d={`M ${x - 30} ${y} L ${x + w / 2} ${y - h * 0.35} L ${x + w + 30} ${y} Z`} fill={roof ?? shade ?? "#2A1D24"} /> : <rect x={x - 16} y={y - 24} width={w + 32} height={28} fill={roof ?? shade ?? "#2A1D24"} />}
+      {gable ? (
+        <path d={`M ${x - 30} ${y} L ${x + w / 2} ${y - h * 0.35} L ${x + w + 30} ${y} Z`} fill={roof ?? shade ?? "#2A1D24"} />
+      ) : (
+        <rect x={x - 16} y={y - 24} width={w + 32} height={28} fill={roof ?? shade ?? "#2A1D24"} />
+      )}
       {els}
       {door ? (
         <g>
@@ -416,7 +519,15 @@ export const Facade: React.FC<{
       {sign ? (
         <g>
           <rect x={x + w / 2 - sign.length * 13 - 20} y={y + 10} width={sign.length * 26 + 40} height={46} fill="#00000055" />
-          <text x={x + w / 2} y={y + 44} textAnchor="middle" fontFamily="Anton, Impact, sans-serif" fontSize={30} letterSpacing={6} fill={signColor}>
+          <text
+            x={x + w / 2}
+            y={y + 44}
+            textAnchor="middle"
+            fontFamily="Anton, Impact, sans-serif"
+            fontSize={30}
+            letterSpacing={6}
+            fill={signColor}
+          >
             {sign}
           </text>
         </g>
@@ -435,7 +546,12 @@ export const Fence: React.FC<{ y: number; color: string }> = ({ y, color }) => (
   </Svg>
 );
 
-export const Lake: React.FC<{ y: number; color: string; color2: string; sparkle?: string }> = ({ y, color, color2, sparkle = "#FFFFFF" }) => {
+export const Lake: React.FC<{ y: number; color: string; color2: string; sparkle?: string }> = ({
+  y,
+  color,
+  color2,
+  sparkle = "#FFFFFF",
+}) => {
   const frame = useCurrentFrame();
   const id = useId("lake");
   const ph = ((frame % 120) / 120) * Math.PI * 2; // 2 s seamless ripple loop
@@ -452,13 +568,29 @@ export const Lake: React.FC<{ y: number; color: string; color2: string; sparkle?
         const rx = -700 + random(`lk-x-${i}`) * (W + 1400);
         const ry = y + 20 + random(`lk-y-${i}`) * (H - y);
         const o = 0.15 + 0.35 * Math.abs(Math.sin(ph + i));
-        return <rect key={i} x={rx + Math.sin(ph + i) * 12} y={ry} width={60 + random(`lk-w-${i}`) * 90} height={3} rx={2} fill={sparkle} opacity={o} />;
+        return (
+          <rect
+            key={i}
+            x={rx + Math.sin(ph + i) * 12}
+            y={ry}
+            width={60 + random(`lk-w-${i}`) * 90}
+            height={3}
+            rx={2}
+            fill={sparkle}
+            opacity={o}
+          />
+        );
       })}
     </Svg>
   );
 };
 
-export const PoliceTape: React.FC<{ y: number; progress: number; angle?: number; text?: string }> = ({ y, progress, angle = -4, text = "POLICE LINE  DO NOT CROSS" }) => {
+export const PoliceTape: React.FC<{ y: number; progress: number; angle?: number; text?: string }> = ({
+  y,
+  progress,
+  angle = -4,
+  text = "POLICE LINE  DO NOT CROSS",
+}) => {
   const len = (W + 400) * progress;
   return (
     <Svg>
@@ -471,7 +603,15 @@ export const PoliceTape: React.FC<{ y: number; progress: number; angle?: number;
         </clipPath>
         <g clipPath={`url(#tape-${y})`}>
           {Array.from({ length: 5 }).map((_, i) => (
-            <text key={i} x={-160 + i * 520} y={y + 12} fontFamily="Anton, Impact, sans-serif" fontSize={32} letterSpacing={4} fill="#1A1A1A">
+            <text
+              key={i}
+              x={-160 + i * 520}
+              y={y + 12}
+              fontFamily="Anton, Impact, sans-serif"
+              fontSize={32}
+              letterSpacing={4}
+              fill="#1A1A1A"
+            >
               {text}
             </text>
           ))}

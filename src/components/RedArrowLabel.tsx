@@ -38,8 +38,25 @@ export const RedArrowLabel: React.FC<{
   return (
     <>
       <svg width={1920} height={1080} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
-        <path d={d} stroke="rgba(0,0,0,0.35)" strokeWidth={13} fill="none" strokeLinecap="round" strokeDasharray={ev.strokeDasharray} strokeDashoffset={ev.strokeDashoffset} transform="translate(4 6)" />
-        <path d={d} stroke={color} strokeWidth={10} fill="none" strokeLinecap="round" strokeDasharray={ev.strokeDasharray} strokeDashoffset={ev.strokeDashoffset} />
+        <path
+          d={d}
+          stroke="rgba(0,0,0,0.35)"
+          strokeWidth={13}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={ev.strokeDasharray}
+          strokeDashoffset={ev.strokeDashoffset}
+          transform="translate(4 6)"
+        />
+        <path
+          d={d}
+          stroke={color}
+          strokeWidth={10}
+          fill="none"
+          strokeLinecap="round"
+          strokeDasharray={ev.strokeDasharray}
+          strokeDashoffset={ev.strokeDashoffset}
+        />
         {progress > 0.05 ? (
           <g transform={`translate(${tip.x} ${tip.y}) rotate(${ang})`}>
             <path d="M 8 0 L -26 -18 L -18 0 L -26 18 Z" fill={color} />

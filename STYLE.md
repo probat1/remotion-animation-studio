@@ -52,6 +52,8 @@ Titles are white with a solid dark extrusion below, never a blurry glow. Text sh
 
 Gaps are 16, 28, 48 or 80 px. Cards have 28 px corners, tags have 14 px corners.
 
+Captions of a voiceover use Anton in a strip at the bottom of the safe box: 110 px high in wide, 170 px in vertical. Everything else in the scene stays above it.
+
 ## Easing
 
 | Name | Use it for |

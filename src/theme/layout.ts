@@ -18,6 +18,12 @@ export const SAFE = {
   vertical: { left: 160, right: 920, top: 170, bottom: 1580 },
 } as const;
 
+/** Captions of a storyboard sit in a strip at the bottom of the safe box. */
+export const CAPTION_STRIP = {
+  wide: { height: 110, size: 60 },
+  vertical: { height: 170, size: 76 },
+} as const;
+
 /** Largest size of each kind of text. Long text shrinks to fit, but never below `min`. */
 export const TYPE = {
   title: { wide: 190, vertical: 160 },

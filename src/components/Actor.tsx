@@ -23,18 +23,29 @@ export const pick = <X,>(frame: number, keys: Keys<X>): X => keys.reduce((v, [at
  */
 export const Actor: React.FC<ActorProps> = ({ pose = "idle", expression = "neutral", gaze, ...p }) => {
   const f = useCurrentFrame();
-  const poses = (Array.isArray(pose) ? pose : [[0, pose] as [number, PoseName]]).map(([at, k]): [number, Pose] => [at, typeof k === "string" ? POSES[k] : k]);
+  const poses = (Array.isArray(pose) ? pose : [[0, pose] as [number, PoseName]]).map(([at, k]): [number, Pose] => [
+    at,
+    typeof k === "string" ? POSES[k] : k,
+  ]);
   /** One gaze axis over time; `move` says how far along a change is. */
-  const follow = (axis: 0 | 1, move: (at: number) => number) => (gaze ? gaze.slice(1).reduce((v, [at, to]) => v + (to[axis] - v) * move(at), gaze[0][1][axis]) : 0);
+  const follow = (axis: 0 | 1, move: (at: number) => number) =>
+    gaze ? gaze.slice(1).reduce((v, [at, to]) => v + (to[axis] - v) * move(at), gaze[0][1][axis]) : 0;
   const eyes = (at: number) => lerp(f, [at, at + 4], [0, 1]);
   const head = (at: number) => sp(f, at + TIMING.headAfterEyes, HEAD_TURN);
   const body = (at: number) => sp(f, at + TIMING.bodyAfterEyes, BODY_TURN);
   const squash = poses.slice(1).reduce((v, [at]) => {
-    const crouch = f < at ? lerp(f, [at - TIMING.crouch, at - 2], [0, 1], EASE_IN_OUT) : Math.exp(-(f - at) / 7) * Math.cos((f - at) * 0.42);
+    const crouch =
+      f < at ? lerp(f, [at - TIMING.crouch, at - 2], [0, 1], EASE_IN_OUT) : Math.exp(-(f - at) / 7) * Math.cos((f - at) * 0.42);
     return v - 0.05 * crouch;
   }, 1);
   const looking: Partial<PuppetProps> = gaze
-    ? { lookAt: [follow(0, eyes), follow(1, eyes)], turn: 8 * follow(0, head), nod: 7 * follow(1, head), headTilt: (p.headTilt ?? 0) + 4 * follow(0, head), tilt: (p.tilt ?? 0) + 1.8 * follow(0, body) }
+    ? {
+        lookAt: [follow(0, eyes), follow(1, eyes)],
+        turn: 8 * follow(0, head),
+        nod: 7 * follow(1, head),
+        headTilt: (p.headTilt ?? 0) + 4 * follow(0, head),
+        tilt: (p.tilt ?? 0) + 1.8 * follow(0, body),
+      }
     : {};
   return (
     <PuppetCharacter

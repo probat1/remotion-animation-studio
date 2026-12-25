@@ -17,6 +17,9 @@ The rules live in [src/storyboard/schema.ts](../src/storyboard/schema.ts). The t
 | `palette` | `gold`, `indigo`, `crimson`, `dawn` | `indigo` |
 | `music` | `true` or `false` | `true` |
 | `sounds` | `true` or `false` | `true` |
+| `voice` | A Gemini voice such as `Puck`, or a Microsoft voice whose name ends in `Neural` | `Puck` |
+| `voiceStyle` | How a Gemini voice should read, up to 300 characters | warm, lively, slightly brisk |
+| `captions` | `true` or `false`. Shows the spoken words | `true` |
 | `scenes` | The list of scenes, in order | required |
 
 The length of the video is the sum of the scenes. You never set it yourself.
@@ -31,10 +34,19 @@ The length of the video is the sum of the scenes. You never set it yourself.
 | `motion` | `push-in`, `pull-out`, `pan-left`, `pan-right`, `hold` | `push-in` |
 | `transition` | `flash`, `cut`, `fade`, `wipe`, `iris`. It plays at the start of the scene | `flash` |
 | `background` | `rays`, `sky` or a set from the list below | `rays` |
+| `say` | What the voice says, up to 400 characters | silent |
 
 Put stars around a word in a heading to make it gold: `"Why every LED needs a *resistor*"`.
 
 A scene must be long enough to read: half a second plus one second for every 25 letters. The checker tells you when it is not.
+
+## Voiceover
+
+1. Write `say` for the scenes that need it. Do not read the screen aloud: the text shows the main point, and the voice explains it.
+2. Run `npm run voice -- examples/my-video.json`. To use a recording of your own, add `--from my-voice.wav` and leave about a second of silence between scenes.
+3. Listen in `npm run dev`.
+
+A scene gets longer when its voice needs more time than `duration`. If you change a `say` text, that scene goes silent until you run the command again; `npm run validate` tells you which scenes have no voice. Add `--again` to record the same words once more. The audio lands in `public/voice` and is not committed.
 
 ## Scene types
 

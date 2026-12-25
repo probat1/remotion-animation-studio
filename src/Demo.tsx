@@ -24,11 +24,26 @@ const Hook: React.FC = () => {
           d={code}
           push={[1, 1.07]}
           far={<SkyV sky="golden" sun={[800, 620, 90]} clouds={4} />}
-          mid={<V><Downs y={1180} c="#8E9A5B" seed="a" /></V>}
-          fore={<V>
-            <Meadow y={1330} c="#6E9450" c2="#557A40" tuft="#84AC5F" flowers />
-            <PuppetCharacter id="hero" look={LOOKS.king} x={540} y={1900} scale={3.1} talking expression={f < no ? "smile" : "shock"} poseAt={(k) => mixPose(POSES.idle, POSES.shrug, sp(k, no, COMIC_SNAP))} />
-          </V>}
+          mid={
+            <V>
+              <Downs y={1180} c="#8E9A5B" seed="a" />
+            </V>
+          }
+          fore={
+            <V>
+              <Meadow y={1330} c="#6E9450" c2="#557A40" tuft="#84AC5F" flowers />
+              <PuppetCharacter
+                id="hero"
+                look={LOOKS.king}
+                x={540}
+                y={1900}
+                scale={3.1}
+                talking
+                expression={f < no ? "smile" : "shock"}
+                poseAt={(k) => mixPose(POSES.idle, POSES.shrug, sp(k, no, COMIC_SNAP))}
+              />
+            </V>
+          }
           fx={<Fx kind="motes" count={26} />}
         />
         <Chip at={0} text="REMOTION" y={210} />
@@ -41,13 +56,24 @@ const Hook: React.FC = () => {
           push={[1.03, 1.12]}
           focus={[540, 780]}
           bg="#0E1424"
-          fore={<V>
-            <rect x={-200} y={-200} width={1480} height={2400} fill="#0E1424" />
-            {Array.from({ length: 18 }).map((_, i) => (
-              <rect key={i} x={90 + ((i * 3) % 5) * 46} y={470 + i * 58} width={(180 + ((i * 137) % 420)) * lerp(f - code, [i * 1.5, i * 1.5 + 14], [0, 1])} height={20} rx={10} fill={["#7FB2FF", "#FFD166", "#6FD6A3", "#FF8A7A"][i % 4]} opacity={0.4} />
-            ))}
-            <PuppetCharacter id="hero2" look={LOOKS.king} x={560} y={1900} scale={3.1} talking expression="grin" pose={POSES.present} />
-          </V>}
+          fore={
+            <V>
+              <rect x={-200} y={-200} width={1480} height={2400} fill="#0E1424" />
+              {Array.from({ length: 18 }).map((_, i) => (
+                <rect
+                  key={i}
+                  x={90 + ((i * 3) % 5) * 46}
+                  y={470 + i * 58}
+                  width={(180 + ((i * 137) % 420)) * lerp(f - code, [i * 1.5, i * 1.5 + 14], [0, 1])}
+                  height={20}
+                  rx={10}
+                  fill={["#7FB2FF", "#FFD166", "#6FD6A3", "#FF8A7A"][i % 4]}
+                  opacity={0.4}
+                />
+              ))}
+              <PuppetCharacter id="hero2" look={LOOKS.king} x={560} y={1900} scale={3.1} talking expression="grin" pose={POSES.present} />
+            </V>
+          }
         />
         <VTitle at={wf(sc, "code.") - code} text="ALL CODE" y={300} size={190} color={C.capGold} />
         <Sfx at={0} s="whoosh" v={0.4} />
@@ -71,12 +97,28 @@ const Places: React.FC = () => {
           d={storm}
           push={[1, 1.1]}
           far={<SkyV sky="day" sun={[220, 430, 80]} clouds={5} />}
-          mid={<V><Downs y={1120} c="#9DBB7A" seed="b" /></V>}
-          fore={<V>
-            <Pop at={castle} x={600} y={1240} heavy><Castle s={1.9} /></Pop>
-            <Meadow y={1210} c="#7FAE58" c2="#5E8C46" tuft="#98C46B" flowers />
-            <PuppetCharacter id="walker" look={LOOKS.king} x={interpolate(f, [0, storm], [130, 400], { extrapolateRight: "clamp" })} y={1650} scale={1.6} walking expression="smile" />
-          </V>}
+          mid={
+            <V>
+              <Downs y={1120} c="#9DBB7A" seed="b" />
+            </V>
+          }
+          fore={
+            <V>
+              <Pop at={castle} x={600} y={1240} heavy>
+                <Castle s={1.9} />
+              </Pop>
+              <Meadow y={1210} c="#7FAE58" c2="#5E8C46" tuft="#98C46B" flowers />
+              <PuppetCharacter
+                id="walker"
+                look={LOOKS.king}
+                x={interpolate(f, [0, storm], [130, 400], { extrapolateRight: "clamp" })}
+                y={1650}
+                scale={1.6}
+                walking
+                expression="smile"
+              />
+            </V>
+          }
           shakes={[[castle, 16]]}
         />
         <VTitle at={castle} text="A CASTLE" y={300} size={170} />
@@ -88,11 +130,32 @@ const Places: React.FC = () => {
           d={road - storm}
           push={[1.02, 1.09]}
           far={<SkyV sky="storm" clouds={7} cloudC="#2B3350" cloudO={0.9} wind={2} />}
-          mid={<V><Pop at={-20} x={250} y={1200}><SpireCathedral s={0.95} /></Pop>{f - storm >= hit && f - storm < hit + 16 ? <Bolt x={760} y={640} s={3.4} o={lerp(f - storm, [hit, hit + 16], [1, 0])} /> : null}</V>}
-          fore={<V>
-            <Meadow y={1290} c="#3D5648" c2="#2C4037" tuft="#55705C" wind={3} />
-            <PuppetCharacter id="wet" look={LOOKS.king} x={620} y={1880} scale={2.5} expression="shock" pose={POSES.handsUp} lean={-6} sweat />
-          </V>}
+          mid={
+            <V>
+              <Pop at={-20} x={250} y={1200}>
+                <SpireCathedral s={0.95} />
+              </Pop>
+              {f - storm >= hit && f - storm < hit + 16 ? (
+                <Bolt x={760} y={640} s={3.4} o={lerp(f - storm, [hit, hit + 16], [1, 0])} />
+              ) : null}
+            </V>
+          }
+          fore={
+            <V>
+              <Meadow y={1290} c="#3D5648" c2="#2C4037" tuft="#55705C" wind={3} />
+              <PuppetCharacter
+                id="wet"
+                look={LOOKS.king}
+                x={620}
+                y={1880}
+                scale={2.5}
+                expression="shock"
+                pose={POSES.handsUp}
+                lean={-6}
+                sweat
+              />
+            </V>
+          }
           fx={<Fx kind="rain" count={110} wind={6} />}
           shakes={[[hit, 22]]}
         />
@@ -115,12 +178,26 @@ const OpenRoad: React.FC<{ d: number; title: number }> = ({ d, title }) => {
       <Rig
         d={d}
         push={[1, 1.06]}
-        far={<WideStage focusX={1180}><Highway pal={pal} layer="far" night={false} /></WideStage>}
-        mid={<WideStage focusX={1180}><Highway pal={pal} layer="mid" night={false} /></WideStage>}
-        fore={<>
-          <WideStage focusX={1180}><Highway pal={pal} layer="ground" night={false} speed={26} /></WideStage>
-          <V><Convertible x={540} y={1600} scale={1.3} wheelRps={3} bounce /></V>
-        </>}
+        far={
+          <WideStage focusX={1180}>
+            <Highway pal={pal} layer="far" night={false} />
+          </WideStage>
+        }
+        mid={
+          <WideStage focusX={1180}>
+            <Highway pal={pal} layer="mid" night={false} />
+          </WideStage>
+        }
+        fore={
+          <>
+            <WideStage focusX={1180}>
+              <Highway pal={pal} layer="ground" night={false} speed={26} />
+            </WideStage>
+            <V>
+              <Convertible x={540} y={1600} scale={1.3} wheelRps={3} bounce />
+            </V>
+          </>
+        }
         fx={<Fx kind="dust" count={24} wind={-4} />}
       />
       <VTitle at={title} text="OPEN ROAD" y={300} size={170} color={C.capGold} />
@@ -143,15 +220,35 @@ const Words: React.FC = () => {
           d={cap}
           push={[1, 1.07]}
           far={<SkyV sky="feud" stars={24} moon={[830, 420]} />}
-          mid={<V><Downs y={1190} c="#3E1D2E" seed="n" /></V>}
-          fore={<V>
-            <Meadow y={1330} c="#4B2A35" c2="#361C27" tuft="#64394A" />
-            <g transform={`rotate(${ring} 540 1500)`}>
-              <PuppetCharacter id="sentry" look={LOOKS.knight} x={540} y={1900} scale={2.9} talking expression={f < sound ? "neutral" : "shout"} pose={POSES.staff} hold={f >= props ? "spear" : "none"} holdLeft={f >= props ? "shield" : "none"} />
-            </g>
-          </V>}
+          mid={
+            <V>
+              <Downs y={1190} c="#3E1D2E" seed="n" />
+            </V>
+          }
+          fore={
+            <V>
+              <Meadow y={1330} c="#4B2A35" c2="#361C27" tuft="#64394A" />
+              <g transform={`rotate(${ring} 540 1500)`}>
+                <PuppetCharacter
+                  id="sentry"
+                  look={LOOKS.knight}
+                  x={540}
+                  y={1900}
+                  scale={2.9}
+                  talking
+                  expression={f < sound ? "neutral" : "shout"}
+                  pose={POSES.staff}
+                  hold={f >= props ? "spear" : "none"}
+                  holdLeft={f >= props ? "shield" : "none"}
+                />
+              </g>
+            </V>
+          }
           fx={<Fx kind="embers" count={36} />}
-          shakes={[[props, 10], [sound, 18]]}
+          shakes={[
+            [props, 10],
+            [sound, 18],
+          ]}
         />
         <VTitle at={props} text="PROPS" y={300} size={180} out={sound - 6} />
         <VTitle at={sound} text="SOUND" y={300} size={200} color={C.capGold} />
@@ -163,11 +260,26 @@ const Words: React.FC = () => {
           d={dur - cap}
           push={[1.02, 1.1]}
           far={<SkyV sky="dusk" sun={[540, 760, 120]} clouds={3} cloudC="#7C3A55" />}
-          mid={<V><Downs y={1200} c="#5E2F48" seed="q" /></V>}
-          fore={<V>
-            <Meadow y={1340} c="#4F3550" c2="#3B273E" tuft="#6E4C6E" />
-            <PuppetCharacter id="singer" look={LOOKS.townswoman} x={540} y={1900} scale={2.9} talking expression="sing" poseAt={(k) => mixPose(POSES.idle, POSES.cheer, sp(k, wf(sc, "every") - cap, HEAVY_IMPACT))} />
-          </V>}
+          mid={
+            <V>
+              <Downs y={1200} c="#5E2F48" seed="q" />
+            </V>
+          }
+          fore={
+            <V>
+              <Meadow y={1340} c="#4F3550" c2="#3B273E" tuft="#6E4C6E" />
+              <PuppetCharacter
+                id="singer"
+                look={LOOKS.townswoman}
+                x={540}
+                y={1900}
+                scale={2.9}
+                talking
+                expression="sing"
+                poseAt={(k) => mixPose(POSES.idle, POSES.cheer, sp(k, wf(sc, "every") - cap, HEAVY_IMPACT))}
+              />
+            </V>
+          }
           fx={<Fx kind="fireflies" count={30} />}
         />
         <VTitle at={wf(sc, "follow") - cap} text="EVERY WORD" y={300} size={170} />
@@ -192,13 +304,24 @@ const End: React.FC = () => {
           focus={[540, 760]}
           bg="#24324F"
           far={<SkyV sky="dawn" clouds={3} />}
-          fore={<V>
-            <Parchment x={540} y={900} w={760} h={860} k={lerp(f, [0, 16], [0.2, 1])}>
-              {Array.from({ length: 7 }).map((_, i) => (
-                <rect key={i} x={-280} y={-280 + i * 84} width={(i % 3 === 2 ? 340 : 540) * lerp(f, [change + i * 3, change + i * 3 + 12], [0, 1])} height={22} rx={11} fill={i === 2 ? "#C8322E" : "#5A4230"} opacity={0.8} />
-              ))}
-            </Parchment>
-          </V>}
+          fore={
+            <V>
+              <Parchment x={540} y={900} w={760} h={860} k={lerp(f, [0, 16], [0.2, 1])}>
+                {Array.from({ length: 7 }).map((_, i) => (
+                  <rect
+                    key={i}
+                    x={-280}
+                    y={-280 + i * 84}
+                    width={(i % 3 === 2 ? 340 : 540) * lerp(f, [change + i * 3, change + i * 3 + 12], [0, 1])}
+                    height={22}
+                    rx={11}
+                    fill={i === 2 ? "#C8322E" : "#5A4230"}
+                    opacity={0.8}
+                  />
+                ))}
+              </Parchment>
+            </V>
+          }
         />
         <VTitle at={change} text="NEW SCRIPT" y={300} size={170} />
         <Sfx at={0} s="paper_flip" v={0.5} />
@@ -209,13 +332,45 @@ const End: React.FC = () => {
           d={dur - re}
           push={[1, 1.08]}
           far={<SkyV sky="spring" sun={[240, 420, 80]} clouds={5} />}
-          mid={<V><Downs y={1190} c="#A9C98A" seed="z" /></V>}
-          fore={<V>
-            <Meadow y={1330} c="#7FAE58" c2="#5E8C46" tuft="#98C46B" flowers />
-            <PuppetCharacter id="endL" look={LOOKS.knight} x={230} y={1840} scale={2.1} expression="smile" poseAt={(k) => mixPose(POSES.idle, POSES.cheer, sp(k, itself - re + 5))} />
-            <PuppetCharacter id="endR" look={LOOKS.townswoman} x={850} y={1840} scale={2.1} facing={-1} expression="grin" poseAt={(k) => mixPose(POSES.idle, POSES.cheer, sp(k, itself - re + 9))} />
-            <PuppetCharacter id="end" look={LOOKS.king} x={540} y={1900} scale={2.7} talking={f < itself + 30} expression="grin" poseAt={(k) => mixPose(POSES.present, POSES.cheer, sp(k, itself - re))} />
-          </V>}
+          mid={
+            <V>
+              <Downs y={1190} c="#A9C98A" seed="z" />
+            </V>
+          }
+          fore={
+            <V>
+              <Meadow y={1330} c="#7FAE58" c2="#5E8C46" tuft="#98C46B" flowers />
+              <PuppetCharacter
+                id="endL"
+                look={LOOKS.knight}
+                x={230}
+                y={1840}
+                scale={2.1}
+                expression="smile"
+                poseAt={(k) => mixPose(POSES.idle, POSES.cheer, sp(k, itself - re + 5))}
+              />
+              <PuppetCharacter
+                id="endR"
+                look={LOOKS.townswoman}
+                x={850}
+                y={1840}
+                scale={2.1}
+                facing={-1}
+                expression="grin"
+                poseAt={(k) => mixPose(POSES.idle, POSES.cheer, sp(k, itself - re + 9))}
+              />
+              <PuppetCharacter
+                id="end"
+                look={LOOKS.king}
+                x={540}
+                y={1900}
+                scale={2.7}
+                talking={f < itself + 30}
+                expression="grin"
+                poseAt={(k) => mixPose(POSES.present, POSES.cheer, sp(k, itself - re))}
+              />
+            </V>
+          }
           fx={<Fx kind="leaves" count={18} />}
         />
         <VTitle at={wf(sc, "whole") - re} text={"RETIMES\nITSELF"} y={310} size={150} color={C.capGold} />
@@ -245,7 +400,12 @@ export const Demo: React.FC = () => {
       <Grade />
       <Captions />
       <Voice />
-      <Audio src={staticFile("music.mp3")} volume={(f) => 0.2 * interpolate(f, [TOTAL_FRAMES - 60, TOTAL_FRAMES], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })} />
+      <Audio
+        src={staticFile("music.mp3")}
+        volume={(f) =>
+          0.2 * interpolate(f, [TOTAL_FRAMES - 60, TOTAL_FRAMES], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" })
+        }
+      />
     </AbsoluteFill>
   );
 };

@@ -35,10 +35,30 @@ export const ListScene: React.FC<{ scene: SceneOf<"list">; duration: number }> =
               <Card x={left} y={y} w={w} h={h} />
               <Canvas>
                 <circle cx={left + SPACE.m + badge / 2} cy={mid} r={badge / 2} fill={palette.accent} />
-                {item.visual ? <Picture name={item.visual} x={left + w - h / 2 - SPACE.s} y={mid} w={h * 0.9} h={h * 0.82} at={starts[i] + 4} /> : null}
+                {item.visual ? (
+                  <Picture name={item.visual} x={left + w - h / 2 - SPACE.s} y={mid} w={h * 0.9} h={h * 0.82} at={starts[i] + 4} />
+                ) : null}
               </Canvas>
-              <Text text={String(i + 1)} x={left + SPACE.m + badge / 2} y={mid - badge / 2} w={badge} h={badge} size={badge * 0.62} color={palette.ink} />
-              <Text text={item.text} font="body" color={C.ink} align="left" x={(textL + textR) / 2} y={y + SPACE.s} w={textR - textL} h={h - SPACE.s * 2} size={type("item")} />
+              <Text
+                text={String(i + 1)}
+                x={left + SPACE.m + badge / 2}
+                y={mid - badge / 2}
+                w={badge}
+                h={badge}
+                size={badge * 0.62}
+                color={palette.ink}
+              />
+              <Text
+                text={item.text}
+                font="body"
+                color={C.ink}
+                align="left"
+                x={(textL + textR) / 2}
+                y={y + SPACE.s}
+                w={textR - textL}
+                h={h - SPACE.s * 2}
+                size={type("item")}
+              />
             </PopIn>
             <Sound cue="item" at={starts[i]} />
           </React.Fragment>

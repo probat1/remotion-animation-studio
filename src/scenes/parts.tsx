@@ -7,7 +7,23 @@ import * as Sets from "../components/Sets";
 import { Fx, Grade, Rig, WideStage } from "../kit";
 import { SetName } from "../storyboard/pictures";
 import type { Scene } from "../storyboard/schema";
-import { CAMERA, COMIC_SNAP, C, FONTS, Format, Palette, RADIUS, SAFE, SHADE, SOUNDS, SPACE, TIMING, TYPE, sp } from "../theme";
+import {
+  CAMERA,
+  CAPTION_STRIP,
+  COMIC_SNAP,
+  C,
+  FONTS,
+  Format,
+  Palette,
+  RADIUS,
+  SAFE,
+  SHADE,
+  SOUNDS,
+  SPACE,
+  TIMING,
+  TYPE,
+  sp,
+} from "../theme";
 import { WideFx } from "../wide";
 
 /* =============================================================================
@@ -15,8 +31,8 @@ import { WideFx } from "../wide";
  * ========================================================================== */
 
 /* ------------------------------------------------------------------ settings */
-/** What every scene needs to know: the palette and whether sounds are on. */
-export const BoardContext = createContext<{ palette: Palette; sounds: boolean } | null>(null);
+/** What every scene needs to know: the palette, and whether sounds and captions are on. */
+export const BoardContext = createContext<{ palette: Palette; sounds: boolean; captions: boolean } | null>(null);
 export const useBoard = () => {
   const board = useContext(BoardContext);
   if (!board) throw new Error("Scenes must be inside <Storyboard>");
@@ -27,11 +43,18 @@ export const useBoard = () => {
 export const useFormat = () => {
   const { width, height } = useVideoConfig();
   const format: Format = width >= height ? "wide" : "vertical";
-  const safe = SAFE[format];
+  const { captions } = useBoard();
+  // Captions get a strip at the bottom of the safe box, so scenes end a little higher.
+  const safe = captions ? { ...SAFE[format], bottom: SAFE[format].bottom - CAPTION_STRIP[format].height } : SAFE[format];
   return {
-    format, wide: format === "wide", width, height, safe,
+    format,
+    wide: format === "wide",
+    width,
+    height,
+    safe,
     /** Centre and width of the safe box. */
-    cx: (safe.left + safe.right) / 2, cw: safe.right - safe.left,
+    cx: (safe.left + safe.right) / 2,
+    cw: safe.right - safe.left,
     /** Text size for this format. */
     type: (kind: Exclude<keyof typeof TYPE, "min" | "extrudeFrom">) => TYPE[kind][format],
   };
@@ -45,13 +68,19 @@ export const itemStarts = (n: number, duration: number) => {
 };
 
 /* --------------------------------------------------------------------- sound */
-export const Sound: React.FC<{ cue: keyof typeof SOUNDS; at?: number }> = ({ cue, at = 0 }) => (useBoard().sounds ? <Sfx at={at} {...SOUNDS[cue]} /> : null);
+export const Sound: React.FC<{ cue: keyof typeof SOUNDS; at?: number }> = ({ cue, at = 0 }) =>
+  useBoard().sounds ? <Sfx at={at} {...SOUNDS[cue]} /> : null;
 
 /* ---------------------------------------------------------------- background */
 const ALL_SETS = { ...Sets, ...MoreSets };
 
 /** Background, camera and film finish. `picture` moves with the camera; `children` stay put so text is easy to read. */
-export const SceneFrame: React.FC<{ scene: Scene; duration: number; picture?: React.ReactNode; children: React.ReactNode }> = ({ scene, duration, picture, children }) => {
+export const SceneFrame: React.FC<{ scene: Scene; duration: number; picture?: React.ReactNode; children: React.ReactNode }> = ({
+  scene,
+  duration,
+  picture,
+  children,
+}) => {
   const { palette } = useBoard();
   const { wide, width, height } = useFormat();
   const { push, pan } = CAMERA[scene.motion];
@@ -83,11 +112,13 @@ export const SceneFrame: React.FC<{ scene: Scene; duration: number; picture?: Re
         bg={C.stage}
         far={plain ? backdrop : layer("far")}
         mid={layer("mid")}
-        fore={<>
-          {layer("ground")}
-          {Set ? <div style={{ position: "absolute", inset: -SPACE.xl, background: SHADE.scrim }} /> : null}
-          {picture ? <Canvas>{picture}</Canvas> : null}
-        </>}
+        fore={
+          <>
+            {layer("ground")}
+            {Set ? <div style={{ position: "absolute", inset: -SPACE.xl, background: SHADE.scrim }} /> : null}
+            {picture ? <Canvas>{picture}</Canvas> : null}
+          </>
+        }
         fx={wide ? <WideFx kind="motes" count={18} color={palette.glow} /> : <Fx kind="motes" count={18} color={palette.glow} />}
       />
       {children}
@@ -99,7 +130,11 @@ export const SceneFrame: React.FC<{ scene: Scene; duration: number; picture?: Re
 /** An SVG that covers the whole frame. */
 export const Canvas: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { width, height } = useFormat();
-  return <svg width={width} height={height} style={{ position: "absolute", inset: 0, overflow: "visible" }}>{children}</svg>;
+  return (
+    <svg width={width} height={height} style={{ position: "absolute", inset: 0, overflow: "visible" }}>
+      {children}
+    </svg>
+  );
 };
 
 /** The round paper spot behind a big picture. */
@@ -111,7 +146,15 @@ export const Spot: React.FC<{ x: number; y: number; r: number; at?: number }> = 
     <g transform={`translate(${x} ${y}) scale(${k})`}>
       <circle cy={SPACE.s} r={r} fill={palette.ink} opacity={0.5} />
       <circle r={r} fill={palette.paper} />
-      <circle r={r - SPACE.m} fill="none" stroke={palette.accent} strokeWidth={6} strokeDasharray="4 22" strokeLinecap="round" transform={`rotate(${frame * 0.12})`} />
+      <circle
+        r={r - SPACE.m}
+        fill="none"
+        stroke={palette.accent}
+        strokeWidth={6}
+        strokeDasharray="4 22"
+        strokeLinecap="round"
+        transform={`rotate(${frame * 0.12})`}
+      />
     </g>
   );
 };
@@ -126,18 +169,26 @@ const LINE = { display: 1.14, body: 1.32 };
 type FontKind = keyof typeof LETTER;
 /** Width of a text at font size 1. Slightly generous, so real text is never wider. */
 const textWidth = (text: string, font: FontKind) =>
-  [...text].reduce((sum, c) => sum + LETTER[font][/[iljtfrI1.,:;'!|() -]/.test(c) ? "narrow" : /[mwMW%@]/.test(c) ? "wide" : /[A-Z0-9]/.test(c) ? "capital" : "other"], 0);
+  [...text].reduce(
+    (sum, c) =>
+      sum +
+      LETTER[font][/[iljtfrI1.,:;'!|() -]/.test(c) ? "narrow" : /[mwMW%@]/.test(c) ? "wide" : /[A-Z0-9]/.test(c) ? "capital" : "other"],
+    0,
+  );
 type Word = { t: string; gold: boolean };
 
 /** "why *every* LED" becomes words, with "every" marked gold. Punctuation stays with its word. */
 const toWords = (text: string): Word[] => {
   let gold = false;
-  return text.split(/\s+/).filter(Boolean).map((raw) => {
-    const stars = raw.split("*").length - 1;
-    const word = { t: raw.replaceAll("*", ""), gold: gold || stars > 0 };
-    if (stars % 2 === 1) gold = !gold;
-    return word;
-  });
+  return text
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((raw) => {
+      const stars = raw.split("*").length - 1;
+      const word = { t: raw.replaceAll("*", ""), gold: gold || stars > 0 };
+      if (stars % 2 === 1) gold = !gold;
+      return word;
+    });
 };
 
 /** Puts words on lines that are at most `limit` wide. */
@@ -190,14 +241,50 @@ export interface TextProps {
   valign?: "top" | "middle";
 }
 /** Text that always stays inside its box. */
-export const Text: React.FC<TextProps> = ({ text, x, y, w, h, size, font = "display", color = C.white, align = "center", valign = "middle" }) => {
+export const Text: React.FC<TextProps> = ({
+  text,
+  x,
+  y,
+  w,
+  h,
+  size,
+  font = "display",
+  color = C.white,
+  align = "center",
+  valign = "middle",
+}) => {
   const { fs, lines } = fitText(text, font, size, w, h);
   const display = font === "display";
   return (
-    <div style={{ position: "absolute", left: x - w / 2, top: y, width: w, height: h, display: "flex", flexDirection: "column", justifyContent: valign === "top" ? "flex-start" : "center", textAlign: align, fontFamily: display ? FONTS.display : FONTS.body, fontWeight: display ? 400 : 800, fontSize: fs, lineHeight: LINE[font], color, whiteSpace: "nowrap", textTransform: display ? "uppercase" : "none", textShadow: color === C.white && fs >= TYPE.extrudeFrom ? SHADE.extrude : "none" }}>
+    <div
+      style={{
+        position: "absolute",
+        left: x - w / 2,
+        top: y,
+        width: w,
+        height: h,
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: valign === "top" ? "flex-start" : "center",
+        textAlign: align,
+        fontFamily: display ? FONTS.display : FONTS.body,
+        fontWeight: display ? 400 : 800,
+        fontSize: fs,
+        lineHeight: LINE[font],
+        color,
+        whiteSpace: "nowrap",
+        textTransform: display ? "uppercase" : "none",
+        textShadow: color === C.white && fs >= TYPE.extrudeFrom ? SHADE.extrude : "none",
+      }}
+    >
       {lines.map((line, i) => (
         <div key={i}>
-          {line.map((word, j) => <span key={j} style={word.gold ? { color: C.capGold } : undefined}>{j ? " " : ""}{word.t}</span>)}
+          {line.map((word, j) => (
+            <span key={j} style={word.gold ? { color: C.capGold } : undefined}>
+              {j ? " " : ""}
+              {word.t}
+            </span>
+          ))}
         </div>
       ))}
     </div>
@@ -205,11 +292,21 @@ export const Text: React.FC<TextProps> = ({ text, x, y, w, h, size, font = "disp
 };
 
 /** Springs its children in from slightly small. The pivot is a point in the frame. */
-export const PopIn: React.FC<{ at: number; x: number; y: number; from?: number; children: React.ReactNode }> = ({ at, x, y, from = 0.6, children }) => {
+export const PopIn: React.FC<{ at: number; x: number; y: number; from?: number; children: React.ReactNode }> = ({
+  at,
+  x,
+  y,
+  from = 0.6,
+  children,
+}) => {
   const frame = useCurrentFrame();
   if (frame < at) return null;
   const s = sp(frame, at, COMIC_SNAP);
-  return <AbsoluteFill style={{ transformOrigin: `${x}px ${y}px`, transform: `scale(${from + (1 - from) * s})`, opacity: Math.min(1, s * 1.6) }}>{children}</AbsoluteFill>;
+  return (
+    <AbsoluteFill style={{ transformOrigin: `${x}px ${y}px`, transform: `scale(${from + (1 - from) * s})`, opacity: Math.min(1, s * 1.6) }}>
+      {children}
+    </AbsoluteFill>
+  );
 };
 
 /** The heading at the top of a scene. */
@@ -219,7 +316,9 @@ export const SceneHeading: React.FC<{ text: string }> = ({ text }) => {
   const h = HEADING_H[format];
   return (
     <>
-      <PopIn at={TIMING.heading} x={cx} y={safe.top + h / 2}><Text text={text} x={cx} y={safe.top} w={cw} h={h} size={type("heading")} /></PopIn>
+      <PopIn at={TIMING.heading} x={cx} y={safe.top + h / 2}>
+        <Text text={text} x={cx} y={safe.top} w={cw} h={h} size={type("heading")} />
+      </PopIn>
       <Sound cue="heading" at={TIMING.heading} />
     </>
   );
@@ -227,14 +326,54 @@ export const SceneHeading: React.FC<{ text: string }> = ({ text }) => {
 
 /* --------------------------------------------------------------------- cards */
 /** A paper card. Position is its top left corner. */
-export const Card: React.FC<{ x: number; y: number; w: number; h: number; color?: string; children?: React.ReactNode }> = ({ x, y, w, h, color = C.cream, children }) => (
-  <div style={{ position: "absolute", left: x, top: y, width: w, height: h, background: color, borderRadius: RADIUS.card, boxShadow: SHADE.card }}>{children}</div>
+export const Card: React.FC<{ x: number; y: number; w: number; h: number; color?: string; children?: React.ReactNode }> = ({
+  x,
+  y,
+  w,
+  h,
+  color = C.cream,
+  children,
+}) => (
+  <div
+    style={{
+      position: "absolute",
+      left: x,
+      top: y,
+      width: w,
+      height: h,
+      background: color,
+      borderRadius: RADIUS.card,
+      boxShadow: SHADE.card,
+    }}
+  >
+    {children}
+  </div>
 );
 
 /** A coloured label. `x` and `y` are its centre. */
-export const Tag: React.FC<{ text: string; x: number; y: number; w: number; h: number; color: string; ink?: string; size: number }> = ({ text, x, y, w, h, color, ink = C.ink, size }) => (
+export const Tag: React.FC<{ text: string; x: number; y: number; w: number; h: number; color: string; ink?: string; size: number }> = ({
+  text,
+  x,
+  y,
+  w,
+  h,
+  color,
+  ink = C.ink,
+  size,
+}) => (
   <>
-    <div style={{ position: "absolute", left: x - w / 2, top: y - h / 2, width: w, height: h, background: color, borderRadius: RADIUS.tag, boxShadow: SHADE.card }} />
+    <div
+      style={{
+        position: "absolute",
+        left: x - w / 2,
+        top: y - h / 2,
+        width: w,
+        height: h,
+        background: color,
+        borderRadius: RADIUS.tag,
+        boxShadow: SHADE.card,
+      }}
+    />
     <Text text={text} x={x} y={y - h / 2} w={w - SPACE.m} h={h} size={size} color={ink} />
   </>
 );

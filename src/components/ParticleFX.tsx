@@ -29,9 +29,19 @@ export const ParticleFX: React.FC<{
       case "rain": {
         const speed = 1400 + r3 * 700;
         const y = ((r2 * (H + 200) + t * speed) % (H + 200)) - 100;
-        const x = (((r1 * (W + 300) + t * (wind - 180)) % (W + 300)) + W + 300) % (W + 300) - 150;
+        const x = ((((r1 * (W + 300) + t * (wind - 180)) % (W + 300)) + W + 300) % (W + 300)) - 150;
         els.push(
-          <line key={i} x1={x} y1={y} x2={x - 9} y2={y + 34 + r4 * 20} stroke={color ?? "#B8C8FF"} strokeWidth={1.4 + r4} strokeOpacity={0.25 + r3 * 0.35} strokeLinecap="round" />,
+          <line
+            key={i}
+            x1={x}
+            y1={y}
+            x2={x - 9}
+            y2={y + 34 + r4 * 20}
+            stroke={color ?? "#B8C8FF"}
+            strokeWidth={1.4 + r4}
+            strokeOpacity={0.25 + r3 * 0.35}
+            strokeLinecap="round"
+          />,
         );
         break;
       }
@@ -64,7 +74,16 @@ export const ParticleFX: React.FC<{
         const y = (((r2 * H - t * (6 + r4 * 14)) % H) + H) % H;
         const tw = 0.4 + 0.6 * Math.abs(Math.sin(t * (0.8 + r3) + i));
         const rr = kind === "motes" ? 1.5 + r4 * 2.5 : 1 + r4 * 2;
-        els.push(<circle key={i} cx={x} cy={y} r={rr} fill={color ?? (kind === "ash" ? "#CFC6BD" : "#FFE9C2")} opacity={tw * (kind === "motes" ? 0.55 : 0.4)} />);
+        els.push(
+          <circle
+            key={i}
+            cx={x}
+            cy={y}
+            r={rr}
+            fill={color ?? (kind === "ash" ? "#CFC6BD" : "#FFE9C2")}
+            opacity={tw * (kind === "motes" ? 0.55 : 0.4)}
+          />,
+        );
         break;
       }
       case "leaves": {
@@ -73,7 +92,16 @@ export const ParticleFX: React.FC<{
         const x = (((r1 * W + t * (wind + 40) + Math.sin(t * 2 + i) * 50) % W) + W) % W;
         const rot = (t * (90 + r4 * 120) + i * 40) % 360;
         els.push(
-          <ellipse key={i} cx={x} cy={y} rx={7} ry={3.2} fill={color ?? (i % 2 ? "#8A5A2B" : "#5E6B2E")} opacity={0.75} transform={`rotate(${rot} ${x} ${y})`} />,
+          <ellipse
+            key={i}
+            cx={x}
+            cy={y}
+            rx={7}
+            ry={3.2}
+            fill={color ?? (i % 2 ? "#8A5A2B" : "#5E6B2E")}
+            opacity={0.75}
+            transform={`rotate(${rot} ${x} ${y})`}
+          />,
         );
         break;
       }
@@ -81,7 +109,9 @@ export const ParticleFX: React.FC<{
   }
   return (
     <AbsoluteFill style={{ opacity, pointerEvents: "none" }}>
-      <svg width={W} height={H}>{els}</svg>
+      <svg width={W} height={H}>
+        {els}
+      </svg>
     </AbsoluteFill>
   );
 };

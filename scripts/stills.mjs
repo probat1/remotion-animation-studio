@@ -47,7 +47,11 @@ for (const arg of args) {
   if (arg.endsWith(".json")) {
     const inputProps = JSON.parse(fs.readFileSync(arg, "utf8"));
     const list = await getCompositions(serveUrl, { ...shared, inputProps });
-    addScenes(list.find((c) => c.id === "Storyboard"), inputProps, path.basename(arg, ".json"));
+    addScenes(
+      list.find((c) => c.id === "Storyboard"),
+      inputProps,
+      path.basename(arg, ".json"),
+    );
   } else {
     const [id, frame = "0"] = arg.split("@");
     const composition = all.find((c) => c.id === id);

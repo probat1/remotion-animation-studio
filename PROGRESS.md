@@ -20,10 +20,17 @@ Someone links this repo to an AI agent, pastes a storyboard, and gets a Remotion
 - [x] `storyboard-kit` merged into `main`
 - [x] Planned camera (`cam` on `Rig`) and characters that act (`Actor`), with rules in `STYLE.md` and the `CameraAndActing` composition
 
+- [x] Voiceover for storyboards: `say` in a scene, `npm run voice`, captions, and scenes that stretch to fit
+- [x] Sound effects stored as MP3 (48 MB to 5 MB), tests, and a GitHub check on every push
+
 ## Next
 
-- [ ] Add the description and topics on the GitHub page
+- [ ] A demo video with sound at the top of the README
+- [ ] A fresh `docs/images/sets.jpg`: two sets in it still show a black strip that is fixed in the code
+- [ ] Add topics on the GitHub page
 
 ## Good to know
 
+- Sound scripts write WAV files. `npm run sfx:pack` turns them into the MP3s that the videos play.
+- Word times in a storyboard voiceover are estimated from pauses and word length. Scene cuts are exact.
 - The music is an 18.9 second loop. For a longer tune, change `scripts/build_music.py`.

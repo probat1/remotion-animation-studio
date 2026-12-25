@@ -1,13 +1,16 @@
 # Remotion Animation Studio
 
+[![check](https://github.com/probat1/remotion-animation-studio/actions/workflows/check.yml/badge.svg)](https://github.com/probat1/remotion-animation-studio/actions/workflows/check.yml)
+
 Paste a storyboard, get an animated explainer video in one fixed cartoon style, made with code.
 
 ![Demo: an LED explainer made from a storyboard](docs/images/demo.gif)
 
-This 40 second video comes from one file, [examples/led-resistor.json](examples/led-resistor.json). There is no video editor involved: a storyboard goes in, and [Remotion](https://www.remotion.dev) (React and TypeScript) draws every frame.
+This video comes from one file, [examples/led-resistor.json](examples/led-resistor.json). There is no video editor involved: a storyboard goes in, and [Remotion](https://www.remotion.dev) (React and TypeScript) draws every frame.
 
 - Six scene types: title, text with visual, list, comparison, diagram and outro
 - Wide (1920x1080) and vertical (1080x1920) from the same storyboard
+- A voiceover with word-by-word captions: write what each scene says, and the scenes stretch to fit
 - 121 ready pictures, 290 characters and 24 sets to name in a storyboard, plus music and sound effects
 - Clear error messages when a storyboard has a mistake
 - Written so that an AI agent can follow it from start to finish
@@ -17,7 +20,7 @@ This 40 second video comes from one file, [examples/led-resistor.json](examples/
 You need [Node.js](https://nodejs.org) 18 or newer.
 
 ```
-git clone https://github.com/probat1/remotion-animation-studio.git
+git clone --depth 1 https://github.com/probat1/remotion-animation-studio.git
 cd remotion-animation-studio
 npm ci
 npm run dev
@@ -30,6 +33,22 @@ To render a video:
 ```
 npm run render -- out/led-resistor.mp4 --props=examples/led-resistor.json
 ```
+
+## Add a voiceover
+
+Give any scene a `say` field with the words to speak, then record the whole script in one go:
+
+```
+npm run voice -- examples/led-resistor.json
+```
+
+| Voice | How | What you need |
+| --- | --- | --- |
+| Gemini, the default | `"voice": "Puck"`, or any other Gemini voice | A key from [Google AI Studio](https://aistudio.google.com/apikey) in the `GEMINI_API_KEY` environment variable |
+| Microsoft | `"voice": "en-US-AndrewMultilingualNeural"` | Python and `pip install -r requirements.txt`. No key |
+| Your own | Add `--from my-voice.wav` to the command | One recording of the whole script, with about a second of silence between scenes |
+
+The script finds each scene and word in the recording by its pauses, so any voice works. Captions follow the words closely, but word times are estimates: in tests they were usually within 0.15 seconds, and sometimes half a second or more off. Without a recording, the video still works and stays silent.
 
 ## Use it with an AI agent
 
@@ -101,10 +120,13 @@ The storyboard has 2 problems:
 | Command | What it does |
 | --- | --- |
 | `npm run dev` | Opens the preview |
+| `npm run voice -- file.json` | Records the voiceover of a storyboard |
 | `npm run validate` | Checks the storyboards |
 | `npm run stills` | Saves two pictures of every scene to `out/stills` |
 | `npm run render -- out/name.mp4 --props=file.json` | Renders a video |
 | `npm run check` | Checks types, style rules and storyboards |
+| `npm test` | Tests the storyboard rules and the voice timing |
+| `npm run format` | Tidies the code |
 
 ## Folder structure
 
@@ -118,6 +140,7 @@ src/
   Root.tsx         the list of compositions
 public/            music and sound effects
 scripts/           checks, stills, and the audio tools
+tests/             tests for the storyboard rules and the voice timing
 docs/              the storyboard format, the voiceover guide, pictures
 STYLE.md           the fixed style, in words
 AGENTS.md          steps for AI agents
@@ -177,7 +200,7 @@ Storyboards use part of a larger set of drawings. You can also build videos by h
 
 </details>
 
-The default voice for these videos comes from `edge-tts`, an unofficial client for Microsoft's online voices. Check that you have the rights to use it before you publish, or swap in another voice in `synth()` in `scripts/build_audio.py`.
+The Microsoft voices, which hand-made videos use by default, come from `edge-tts`, an unofficial client for Microsoft's online voices. Check that you have the rights to use it before you publish, or swap in another voice. For hand-made videos, that is `synth()` in `scripts/build_audio.py`.
 
 ## Author
 

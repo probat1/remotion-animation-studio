@@ -107,10 +107,24 @@ export const CameraRig: React.FC<CameraRigProps> = ({
       {scene}
       {rgb ? (
         <>
-          <AbsoluteFill style={{ transform: "translateX(-4px)", mixBlendMode: "screen", opacity: 0.55, filter: "sepia(1) saturate(6) hue-rotate(-50deg)" }}>
+          <AbsoluteFill
+            style={{
+              transform: "translateX(-4px)",
+              mixBlendMode: "screen",
+              opacity: 0.55,
+              filter: "sepia(1) saturate(6) hue-rotate(-50deg)",
+            }}
+          >
             {scene}
           </AbsoluteFill>
-          <AbsoluteFill style={{ transform: "translateX(4px)", mixBlendMode: "screen", opacity: 0.45, filter: "sepia(1) saturate(6) hue-rotate(160deg)" }}>
+          <AbsoluteFill
+            style={{
+              transform: "translateX(4px)",
+              mixBlendMode: "screen",
+              opacity: 0.45,
+              filter: "sepia(1) saturate(6) hue-rotate(160deg)",
+            }}
+          >
             {scene}
           </AbsoluteFill>
         </>
@@ -121,11 +135,7 @@ export const CameraRig: React.FC<CameraRigProps> = ({
 };
 
 /** Soft cinematic vignette + light grade overlay (cheap radial gradient, no filters). */
-export const Vignette: React.FC<{ strength?: number; color?: string; tint?: string }> = ({
-  strength = 0.62,
-  color = "0,0,0",
-  tint,
-}) => (
+export const Vignette: React.FC<{ strength?: number; color?: string; tint?: string }> = ({ strength = 0.62, color = "0,0,0", tint }) => (
   <AbsoluteFill style={{ pointerEvents: "none" }}>
     {tint ? <AbsoluteFill style={{ background: tint, mixBlendMode: "soft-light" }} /> : null}
     <AbsoluteFill

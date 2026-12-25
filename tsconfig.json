@@ -12,5 +12,5 @@
     "resolveJsonModule": true,
     "lib": ["DOM", "ES2021"]
   },
-  "include": ["src"]
+  "include": ["src", "scripts", "tests"]
 }

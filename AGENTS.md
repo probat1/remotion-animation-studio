@@ -13,11 +13,13 @@ This repo turns a storyboard into an animated video in one fixed style. Your job
    - Start with a `title` scene and end with an `outro`.
    - Use only picture names from docs/STORYBOARD.md.
    - Keep the text short. Do not repeat the same transition or camera move in every scene.
+   - Write a `say` line for every scene, unless the user wants a silent video. Explain the idea in spoken language; do not read the screen aloud.
 6. **Validate** with `npm run validate -- examples/<short-name>.json`. Fix every problem it lists and run it again until it says OK.
-7. **Look at it** with `npm run stills -- examples/<short-name>.json`. Open every picture in `out/stills` and check for text that overlaps, is cut off or is hard to read, and for pictures that do not match the words. Fix the storyboard and repeat.
-8. **Ask the user** to look in `npm run dev` (the `Storyboard` composition) or show them the stills. Wait for their OK before the full render, unless they already told you to render.
-9. **Render** with `npm run render -- out/<short-name>.mp4 --props=examples/<short-name>.json`.
-10. **Report** where the file is, how long it is, and anything you changed or could not check.
+7. **Record the voice** with `npm run voice -- examples/<short-name>.json`. If there is no `GEMINI_API_KEY`, ask the user which of the three ways in the README they want. Never ask them to paste a key into the chat. If a scene is reported at an odd speed, listen to it.
+8. **Look at it** with `npm run stills -- examples/<short-name>.json`. Open every picture in `out/stills` and check for text that overlaps, is cut off or is hard to read, and for pictures that do not match the words. Fix the storyboard and repeat.
+9. **Ask the user** to look in `npm run dev` (the `Storyboard` composition) or show them the stills. Wait for their OK before the full render, unless they already told you to render.
+10. **Render** with `npm run render -- out/<short-name>.mp4 --props=examples/<short-name>.json`.
+11. **Report** where the file is, how long it is, and anything you changed or could not check.
 
 If you only need to test movement, render a short part: add `--frames=0-180` (60 frames are one second).
 
@@ -27,10 +29,10 @@ If you only need to test movement, render a short part: add `--frames=0-180` (60
 - Do not write colours, fonts or timings inside a scene. They come from `src/theme`.
 - All motion comes from `useCurrentFrame()`. No CSS transitions, CSS animations, timers or `Math.random()`; use Remotion's `random("seed")`.
 - Clamp every `interpolate()` unless it is meant to loop.
-- Both formats must work: 1920x1080 and 1080x1920. Text stays inside `SAFE`.
+- Both formats must work: 1920x1080 and 1080x1920. Text stays inside `SAFE`. In a scene, take the box from `useFormat()`, which leaves room for captions.
 - Use only original or openly licensed pictures, fonts and sounds, and add outside work to [CREDITS.md](CREDITS.md). No characters, clips or logos that belong to someone else.
 - Never commit API keys, voice audio, `node_modules` or rendered videos.
-- Run `npm run check` before you say you are done.
+- Run `npm run check` and `npm test` before you say you are done.
 
 ## If a storyboard needs something new
 
@@ -48,6 +50,7 @@ Try an existing scene first. If a picture is missing, follow the last part of do
 | `examples/` | Storyboards |
 | `src/storyboard/` | The format, its checks and the main composition |
 | `src/scenes/` | One file per scene type, plus shared pieces |
+| `src/storyboard/voice.ts` | Finds scenes and words in a recording |
 | `src/theme/` | Colours, fonts, sizes, timings, sounds |
 | `src/components/` | Drawings: characters, sets, props, effects |
 | `PROGRESS.md` | What is done and what is next |

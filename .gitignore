@@ -6,8 +6,12 @@ __pycache__/
 
 # Generated voice audio is not redistributed. Rebuild it with `npm run audio`.
 public/voiceover.wav
+public/voice/
 scripts/cache/*
 !scripts/cache/timing.json
+
+# Sound scripts write WAV files; `npm run sfx:pack` turns them into the MP3s that are kept.
+public/sfx/*.wav
 
 # Local editor settings
 .claude/

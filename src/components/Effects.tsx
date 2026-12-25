@@ -8,13 +8,22 @@ import { Mood, XY, at, range } from "./Shapes";
  * Full-frame effects: sun rays, a rewinding year counter, crosses and labels.
  * ========================================================================== */
 
-export const Rays: React.FC<{ x?: number; y?: number; c: string; bg: string; speed?: number; o?: number }> = ({ x = 540, y = 850, c, bg, speed = 0.15, o = 0.35 }) => {
+export const Rays: React.FC<{ x?: number; y?: number; c: string; bg: string; speed?: number; o?: number }> = ({
+  x = 540,
+  y = 850,
+  c,
+  bg,
+  speed = 0.15,
+  o = 0.35,
+}) => {
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{ background: bg }}>
       <V>
         <g transform={`translate(${x} ${y}) rotate(${frame * speed})`} fill={c} opacity={o}>
-          {Array.from({ length: 14 }).map((_, i) => <path key={i} d="M 0 0 L -170 -1900 L 170 -1900 Z" transform={`rotate(${(i * 360) / 14})`} />)}
+          {Array.from({ length: 14 }).map((_, i) => (
+            <path key={i} d="M 0 0 L -170 -1900 L 170 -1900 Z" transform={`rotate(${(i * 360) / 14})`} />
+          ))}
         </g>
       </V>
     </AbsoluteFill>
@@ -35,16 +44,34 @@ export const Rewind: React.FC<{ d: number; from: number; to: number; end: string
         focus={[540, 820]}
         shakes={[[stop, 22]]}
         far={<Rays c="#FFD98A" bg="radial-gradient(circle at 50% 43%, #7A4A2E 0%, #23122A 72%)" speed={-2.4} o={0.2} y={820} />}
-        fore={<V>
-          <g fill="none" stroke="#FFD166" strokeLinecap="round">
-            <circle cx={540} cy={820} r={360} strokeWidth={16} opacity={0.9} />
-            {Array.from({ length: 12 }).map((_, i) => <path key={i} d="M 0 -328 V -296" strokeWidth={14} transform={`translate(540 820) rotate(${i * 30})`} />)}
-            <path d="M 0 0 V -258" strokeWidth={12} opacity={0.35} transform={`translate(540 820) rotate(${-Math.min(f, stop) * 26})`} />
-          </g>
-        </V>}
+        fore={
+          <V>
+            <g fill="none" stroke="#FFD166" strokeLinecap="round">
+              <circle cx={540} cy={820} r={360} strokeWidth={16} opacity={0.9} />
+              {Array.from({ length: 12 }).map((_, i) => (
+                <path key={i} d="M 0 -328 V -296" strokeWidth={14} transform={`translate(540 820) rotate(${i * 30})`} />
+              ))}
+              <path d="M 0 0 V -258" strokeWidth={12} opacity={0.35} transform={`translate(540 820) rotate(${-Math.min(f, stop) * 26})`} />
+            </g>
+          </V>
+        }
         fx={<Fx kind="motes" count={60} wind={-6} />}
       />
-      <div style={{ position: "absolute", left: 540, top: 820, transform: `translate(-50%,-50%) scale(${done ? 1.35 - 0.2 * land : 1})`, fontFamily: FONTS.display, fontSize: done ? 150 : 176, color: done ? C.capGold : "#fff", whiteSpace: "nowrap", textShadow: "0 10px 0 rgba(20,8,20,0.85)", lineHeight: 1, fontVariantNumeric: "tabular-nums" }}>
+      <div
+        style={{
+          position: "absolute",
+          left: 540,
+          top: 820,
+          transform: `translate(-50%,-50%) scale(${done ? 1.35 - 0.2 * land : 1})`,
+          fontFamily: FONTS.display,
+          fontSize: done ? 150 : 176,
+          color: done ? C.capGold : "#fff",
+          whiteSpace: "nowrap",
+          textShadow: "0 10px 0 rgba(20,8,20,0.85)",
+          lineHeight: 1,
+          fontVariantNumeric: "tabular-nums",
+        }}
+      >
         {done ? end : year < 0 ? `${-year} BC` : year}
       </div>
     </>
@@ -58,17 +85,34 @@ export const BigX: React.FC<XY & { k: number }> = ({ k, ...p }) => (
   </g>
 );
 
-export const Label: React.FC<{ x: number; y: number; t: string; size?: number; c?: string; bg?: string; r?: number }> = ({ x, y, t, size = 50, c = "#fff", bg = "#2B2430", r = 0 }) => {
+export const Label: React.FC<{ x: number; y: number; t: string; size?: number; c?: string; bg?: string; r?: number }> = ({
+  x,
+  y,
+  t,
+  size = 50,
+  c = "#fff",
+  bg = "#2B2430",
+  r = 0,
+}) => {
   const w = t.length * size * 0.47 + 44;
   return (
     <g transform={`translate(${x} ${y}) rotate(${r})`}>
       <rect x={-w / 2} y={-size * 0.72} width={w} height={size * 1.44} rx={14} fill={bg} />
-      <text textAnchor="middle" y={size * 0.36} fontFamily={FONTS.display} fontSize={size} fill={c}>{t}</text>
+      <text textAnchor="middle" y={size * 0.36} fontFamily={FONTS.display} fontSize={size} fill={c}>
+        {t}
+      </text>
     </g>
   );
 };
 
-export const Measure: React.FC<{ x1: number; y1: number; x2: number; y2: number; k: number; c?: string }> = ({ x1, y1, x2, y2, k, c = "#E8322A" }) => {
+export const Measure: React.FC<{ x1: number; y1: number; x2: number; y2: number; k: number; c?: string }> = ({
+  x1,
+  y1,
+  x2,
+  y2,
+  k,
+  c = "#E8322A",
+}) => {
   if (k <= 0) return null;
   const x = x1 + (x2 - x1) * k;
   const y = y1 + (y2 - y1) * k;

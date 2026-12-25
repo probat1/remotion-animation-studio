@@ -34,12 +34,8 @@ export const sp = (frame: number, delay = 0, config: SpringCfg = POP_BOUNCE, dur
   spring({ frame: frame - delay, fps: FPS, config, durationInFrames });
 
 /** Clamped interpolate shorthand. */
-export const lerp = (
-  frame: number,
-  input: number[],
-  output: number[],
-  easing: (t: number) => number = SMOOTH_REVEAL,
-) => interpolate(frame, input, output, { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing });
+export const lerp = (frame: number, input: number[], output: number[], easing: (t: number) => number = SMOOTH_REVEAL) =>
+  interpolate(frame, input, output, { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing });
 
 /** Asymmetric stagger: delays like 0, 5, 9, 16, 20... seeded so it never feels mechanical. */
 export const stagger = (i: number, seed: string, base = 5) => {

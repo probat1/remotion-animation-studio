@@ -9,17 +9,17 @@ import { FONTS, FPS, overshoot } from "../theme";
  * ========================================================================== */
 
 /** Soft memorial portrait: a respectful silhouette in a photo frame. */
-export const Portrait: React.FC<{ x: number; y: number; w?: number; h?: number; hair?: "long" | "short" | "bob"; tone?: string; rot?: number; label?: string; sepia?: boolean }> = ({
-  x,
-  y,
-  w = 150,
-  h = 190,
-  hair = "long",
-  tone = "#C9B79A",
-  rot = 0,
-  label,
-  sepia = true,
-}) => (
+export const Portrait: React.FC<{
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  hair?: "long" | "short" | "bob";
+  tone?: string;
+  rot?: number;
+  label?: string;
+  sepia?: boolean;
+}> = ({ x, y, w = 150, h = 190, hair = "long", tone = "#C9B79A", rot = 0, label, sepia = true }) => (
   <g transform={`translate(${x} ${y}) rotate(${rot})`}>
     <rect x={-w / 2 - 10} y={-h / 2 - 10} width={w + 20} height={h + (label ? 54 : 30)} fill="#F7F1E3" />
     <rect x={-w / 2} y={-h / 2} width={w} height={h} fill={sepia ? "#8A7356" : "#5A6A82"} />
@@ -46,19 +46,35 @@ export const Pin: React.FC<{ x: number; y: number; color?: string; s?: number }>
   </g>
 );
 
-export const Corkboard: React.FC<{ x: number; y: number; w: number; h: number; children?: React.ReactNode }> = ({ x, y, w, h, children }) => (
+export const Corkboard: React.FC<{ x: number; y: number; w: number; h: number; children?: React.ReactNode }> = ({
+  x,
+  y,
+  w,
+  h,
+  children,
+}) => (
   <g transform={`translate(${x} ${y})`}>
     <rect x={-w / 2 - 18} y={-h / 2 - 18} width={w + 36} height={h + 36} rx={6} fill="#6B4A2E" />
     <rect x={-w / 2} y={-h / 2} width={w} height={h} fill="#B8875A" />
     {Array.from({ length: 160 }).map((_, i) => (
-      <circle key={i} cx={-w / 2 + random(`ck-x-${i}`) * w} cy={-h / 2 + random(`ck-y-${i}`) * h} r={1.5 + random(`ck-r-${i}`) * 2} fill={i % 2 ? "#9C6F45" : "#C9996A"} />
+      <circle
+        key={i}
+        cx={-w / 2 + random(`ck-x-${i}`) * w}
+        cy={-h / 2 + random(`ck-y-${i}`) * h}
+        r={1.5 + random(`ck-r-${i}`) * 2}
+        fill={i % 2 ? "#9C6F45" : "#C9996A"}
+      />
     ))}
     {children}
   </g>
 );
 
 /** Red string between pins that self-draws with progress 0..1 */
-export const RedString: React.FC<{ pts: Array<[number, number]>; progress: number; color?: string }> = ({ pts, progress, color = "#E02B2B" }) => {
+export const RedString: React.FC<{ pts: Array<[number, number]>; progress: number; color?: string }> = ({
+  pts,
+  progress,
+  color = "#E02B2B",
+}) => {
   const segs: React.ReactNode[] = [];
   const n = pts.length - 1;
   for (let i = 0; i < n; i++) {
@@ -66,20 +82,22 @@ export const RedString: React.FC<{ pts: Array<[number, number]>; progress: numbe
     if (t <= 0) continue;
     const [x1, y1] = pts[i];
     const [x2, y2] = pts[i + 1];
-    segs.push(<line key={i} x1={x1} y1={y1} x2={x1 + (x2 - x1) * t} y2={y1 + (y2 - y1) * t} stroke={color} strokeWidth={4} strokeLinecap="round" />);
+    segs.push(
+      <line key={i} x1={x1} y1={y1} x2={x1 + (x2 - x1) * t} y2={y1 + (y2 - y1) * t} stroke={color} strokeWidth={4} strokeLinecap="round" />,
+    );
   }
   return <g>{segs}</g>;
 };
 
-export const WantedPoster: React.FC<{ x: number; y: number; s?: number; rot?: number; title?: string; sub?: string; children?: React.ReactNode }> = ({
-  x,
-  y,
-  s = 1,
-  rot = 0,
-  title = "WANTED",
-  sub = "INFORMATION",
-  children,
-}) => (
+export const WantedPoster: React.FC<{
+  x: number;
+  y: number;
+  s?: number;
+  rot?: number;
+  title?: string;
+  sub?: string;
+  children?: React.ReactNode;
+}> = ({ x, y, s = 1, rot = 0, title = "WANTED", sub = "INFORMATION", children }) => (
   <g transform={`translate(${x} ${y}) scale(${s}) rotate(${rot})`}>
     <rect x={-150} y={-200} width={300} height={400} fill="#EFE2C2" />
     <rect x={-138} y={-188} width={276} height={376} fill="none" stroke="#2B1D14" strokeWidth={3} />
@@ -97,17 +115,17 @@ export const WantedPoster: React.FC<{ x: number; y: number; s?: number; rot?: nu
   </g>
 );
 
-export const Newspaper: React.FC<{ x: number; y: number; s?: number; rot?: number; headline: string; sub?: string; masthead?: string; children?: React.ReactNode; fold?: number }> = ({
-  x,
-  y,
-  s = 1,
-  rot = 0,
-  headline,
-  sub,
-  masthead = "THE EVENING CHRONICLE",
-  children,
-  fold = 0,
-}) => (
+export const Newspaper: React.FC<{
+  x: number;
+  y: number;
+  s?: number;
+  rot?: number;
+  headline: string;
+  sub?: string;
+  masthead?: string;
+  children?: React.ReactNode;
+  fold?: number;
+}> = ({ x, y, s = 1, rot = 0, headline, sub, masthead = "THE EVENING CHRONICLE", children, fold = 0 }) => (
   <g transform={`translate(${x} ${y}) scale(${s}) rotate(${rot})`}>
     <rect x={-310} y={-400} width={620} height={800} fill="#000" opacity={0.25} transform="translate(12 14)" />
     <g transform={`scale(1 ${1 - fold * 0.5}) translate(0 ${-fold * 200})`}>
@@ -137,15 +155,15 @@ export const Newspaper: React.FC<{ x: number; y: number; s?: number; rot?: numbe
   </g>
 );
 
-export const CRT: React.FC<{ x: number; y: number; s?: number; lines?: string[]; scroll?: number; result?: React.ReactNode; flash?: number }> = ({
-  x,
-  y,
-  s = 1,
-  lines = [],
-  scroll = 0,
-  result,
-  flash = 0,
-}) => {
+export const CRT: React.FC<{
+  x: number;
+  y: number;
+  s?: number;
+  lines?: string[];
+  scroll?: number;
+  result?: React.ReactNode;
+  flash?: number;
+}> = ({ x, y, s = 1, lines = [], scroll = 0, result, flash = 0 }) => {
   const frame = useCurrentFrame();
   const visible = 9;
   const start = Math.floor(scroll);
@@ -164,7 +182,15 @@ export const CRT: React.FC<{ x: number; y: number; s?: number; lines?: string[];
         ) : (
           <g>
             {shown.map((l, i) => (
-              <text key={i} x={-260} y={-180 + i * 40 - (scroll % 1) * 40} fontFamily={FONTS.crt} fontSize={38} fill="#5BFF8A" opacity={0.92}>
+              <text
+                key={i}
+                x={-260}
+                y={-180 + i * 40 - (scroll % 1) * 40}
+                fontFamily={FONTS.crt}
+                fontSize={38}
+                fill="#5BFF8A"
+                opacity={0.92}
+              >
                 {l}
               </text>
             ))}
@@ -182,15 +208,15 @@ export const CRT: React.FC<{ x: number; y: number; s?: number; lines?: string[];
   );
 };
 
-export const RotaryPhone: React.FC<{ x: number; y: number; s?: number; lift?: number; ringing?: boolean; color?: string; dialSpin?: number }> = ({
-  x,
-  y,
-  s = 1,
-  lift = 0,
-  ringing,
-  color = "#2A2A2E",
-  dialSpin = 0,
-}) => {
+export const RotaryPhone: React.FC<{
+  x: number;
+  y: number;
+  s?: number;
+  lift?: number;
+  ringing?: boolean;
+  color?: string;
+  dialSpin?: number;
+}> = ({ x, y, s = 1, lift = 0, ringing, color = "#2A2A2E", dialSpin = 0 }) => {
   const frame = useCurrentFrame();
   const shake = ringing ? Math.sin(frame * 2.4) * 4 : 0;
   return (
@@ -206,13 +232,24 @@ export const RotaryPhone: React.FC<{ x: number; y: number; s?: number; lift?: nu
         <circle cx={0} cy={-50} r={16} fill="#C9C2B2" />
       </g>
       <g transform={`translate(0 ${-lift * 160}) rotate(${-lift * 18})`}>
-        <path d="M -150 -150 Q -150 -180 -110 -176 L 110 -176 Q 150 -180 150 -150 L 150 -130 L 104 -130 L 90 -152 L -90 -152 L -104 -130 L -150 -130 Z" fill={color} />
+        <path
+          d="M -150 -150 Q -150 -180 -110 -176 L 110 -176 Q 150 -180 150 -150 L 150 -130 L 104 -130 L 90 -152 L -90 -152 L -104 -130 L -150 -130 Z"
+          fill={color}
+        />
       </g>
       {ringing
         ? [0, 1, 2].map((k) => {
             const ph = ((frame + k * 10) % 30) / 30;
             return (
-              <path key={k} d={`M ${150 + ph * 40} ${-200 - ph * 10} q 20 30 0 60`} stroke="#FFD166" strokeWidth={6} fill="none" opacity={1 - ph} strokeLinecap="round" />
+              <path
+                key={k}
+                d={`M ${150 + ph * 40} ${-200 - ph * 10} q 20 30 0 60`}
+                stroke="#FFD166"
+                strokeWidth={6}
+                fill="none"
+                opacity={1 - ph}
+                strokeLinecap="round"
+              />
             );
           })
         : null}
@@ -220,7 +257,13 @@ export const RotaryPhone: React.FC<{ x: number; y: number; s?: number; lift?: nu
   );
 };
 
-export const Desk: React.FC<{ x: number; y: number; w?: number; color?: string; top?: string }> = ({ x, y, w = 700, color = "#5A3A28", top = "#7A5238" }) => (
+export const Desk: React.FC<{ x: number; y: number; w?: number; color?: string; top?: string }> = ({
+  x,
+  y,
+  w = 700,
+  color = "#5A3A28",
+  top = "#7A5238",
+}) => (
   <g transform={`translate(${x} ${y})`}>
     <rect x={-w / 2} y={0} width={w} height={34} rx={4} fill={top} />
     <rect x={-w / 2 + 20} y={34} width={w - 40} height={200} fill={color} />
@@ -265,7 +308,13 @@ export const DigitalClock: React.FC<{ x: number; y: number; s?: number; time?: s
   );
 };
 
-export const Bed: React.FC<{ x: number; y: number; s?: number; sheet?: string; lump?: boolean }> = ({ x, y, s = 1, sheet = "#C9D3E6", lump = true }) => (
+export const Bed: React.FC<{ x: number; y: number; s?: number; sheet?: string; lump?: boolean }> = ({
+  x,
+  y,
+  s = 1,
+  sheet = "#C9D3E6",
+  lump = true,
+}) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     <rect x={-300} y={-260} width={40} height={260} rx={8} fill="#5A3A28" />
     <rect x={-300} y={-120} width={600} height={70} rx={10} fill="#E9E4D8" />
@@ -312,15 +361,15 @@ export const Nameplate: React.FC<{ x: number; y: number; text: string; sub?: str
   </g>
 );
 
-export const MagazineCover: React.FC<{ x: number; y: number; s?: number; rot?: number; title?: string; cover?: string; children?: React.ReactNode }> = ({
-  x,
-  y,
-  s = 1,
-  rot = 0,
-  title = "TODAY",
-  cover = "#C8322E",
-  children,
-}) => (
+export const MagazineCover: React.FC<{
+  x: number;
+  y: number;
+  s?: number;
+  rot?: number;
+  title?: string;
+  cover?: string;
+  children?: React.ReactNode;
+}> = ({ x, y, s = 1, rot = 0, title = "TODAY", cover = "#C8322E", children }) => (
   <g transform={`translate(${x} ${y}) scale(${s}) rotate(${rot})`}>
     <rect x={-230} y={-310} width={460} height={620} fill="#000" opacity={0.3} transform="translate(14 16)" />
     <rect x={-230} y={-310} width={460} height={620} fill="#EADFC8" />
@@ -351,7 +400,13 @@ export const TapeRecorder: React.FC<{ x: number; y: number; s?: number; spin?: n
   </g>
 );
 
-export const GasPump: React.FC<{ x: number; y: number; s?: number; nozzle?: number; price?: string }> = ({ x, y, s = 1, nozzle = 0, price = "0.62" }) => (
+export const GasPump: React.FC<{ x: number; y: number; s?: number; nozzle?: number; price?: string }> = ({
+  x,
+  y,
+  s = 1,
+  nozzle = 0,
+  price = "0.62",
+}) => (
   <g transform={`translate(${x} ${y}) scale(${s})`}>
     <rect x={-80} y={-360} width={160} height={360} rx={14} fill="#C8322E" />
     <rect x={-60} y={-330} width={120} height={110} rx={8} fill="#F2EDE2" />
@@ -368,7 +423,13 @@ export const GasPump: React.FC<{ x: number; y: number; s?: number; nozzle?: numb
   </g>
 );
 
-export const Searchlight: React.FC<{ x: number; y: number; angle: number; len?: number; color?: string }> = ({ x, y, angle, len = 1500, color = "#F4F0D8" }) => (
+export const Searchlight: React.FC<{ x: number; y: number; angle: number; len?: number; color?: string }> = ({
+  x,
+  y,
+  angle,
+  len = 1500,
+  color = "#F4F0D8",
+}) => (
   <g transform={`translate(${x} ${y}) rotate(${angle})`}>
     <path d={`M 0 -10 L ${len} -170 L ${len} 170 L 0 10 Z`} fill={color} opacity={0.16} />
     <path d={`M 0 -6 L ${len} -80 L ${len} 80 L 0 6 Z`} fill={color} opacity={0.12} />
@@ -436,7 +497,13 @@ export const PaperSpill: React.FC<{ x: number; y: number; start: number; count?:
 };
 
 /** Pop-in helper for any SVG group using the shared 0→105→100% overshoot. */
-export const PopIn: React.FC<{ at: number; x: number; y: number; dur?: number; children: React.ReactNode }> = ({ at, x, y, dur = 13, children }) => {
+export const PopIn: React.FC<{ at: number; x: number; y: number; dur?: number; children: React.ReactNode }> = ({
+  at,
+  x,
+  y,
+  dur = 13,
+  children,
+}) => {
   const frame = useCurrentFrame();
   const s = overshoot(frame, at, dur);
   if (s <= 0) return null;

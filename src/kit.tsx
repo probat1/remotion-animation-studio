@@ -2,7 +2,22 @@ import React from "react";
 import { AbsoluteFill, Sequence, interpolate, useCurrentFrame } from "remotion";
 import { ParticleFX, ParticleKind } from "./components/ParticleFX";
 import { CAPTIONS, CaptionCue } from "./captions";
-import { C, COMIC_SNAP, EASE_IN_OUT, FONTS, FPS, HEAVY_IMPACT, RADIUS, SHADE, SMOOTH_REVEAL, TIMING, lerp, sp, trauma, vignette } from "./theme";
+import {
+  C,
+  COMIC_SNAP,
+  EASE_IN_OUT,
+  FONTS,
+  FPS,
+  HEAVY_IMPACT,
+  RADIUS,
+  SHADE,
+  SMOOTH_REVEAL,
+  TIMING,
+  lerp,
+  sp,
+  trauma,
+  vignette,
+} from "./theme";
 
 /* -----------------------------------------------------------------------------
  * Vertical video toolkit (1080x1920):
@@ -53,7 +68,23 @@ const cameraAt = (frame: number, keys: CameraKey[]) =>
   );
 
 /** 4-plane vertical camera: far 0.3x, mid 0.65x, fore 1x, fx 1.35x. */
-export const Rig: React.FC<RigProps> = ({ d, far, mid, fore, fx, push = [1, 1.06], pan = [0, 0], tilt = [0, 0], roll = [0, 0], focus = [540, 900], shakes = [], bg = C.stage, ease = SMOOTH_REVEAL, cam, size = [VW, VH] }) => {
+export const Rig: React.FC<RigProps> = ({
+  d,
+  far,
+  mid,
+  fore,
+  fx,
+  push = [1, 1.06],
+  pan = [0, 0],
+  tilt = [0, 0],
+  roll = [0, 0],
+  focus = [540, 900],
+  shakes = [],
+  bg = C.stage,
+  ease = SMOOTH_REVEAL,
+  cam,
+  size = [VW, VH],
+}) => {
   const frame = useCurrentFrame();
   const k = { extrapolateLeft: "clamp" as const, extrapolateRight: "clamp" as const };
   const span = [0, Math.max(1, d)];
@@ -82,12 +113,7 @@ export const Rig: React.FC<RigProps> = ({ d, far, mid, fore, fx, push = [1, 1.06
           transformOrigin: `${focus[0]}px ${focus[1]}px`,
           transform: `translate(${(-cx + sx) * f}px, ${(-cy + sy) * f}px) scale(${1 + (scale - 1) * f}) rotate(${(rot + sr) * f}deg)`,
         };
-  const plane = (node: React.ReactNode, f: number) =>
-    node ? (
-      <AbsoluteFill style={view(f)}>
-        {node}
-      </AbsoluteFill>
-    ) : null;
+  const plane = (node: React.ReactNode, f: number) => (node ? <AbsoluteFill style={view(f)}>{node}</AbsoluteFill> : null);
   return (
     <AbsoluteFill style={{ background: bg, overflow: "hidden" }}>
       {plane(far, 0.3)}
@@ -102,24 +128,58 @@ export const Rig: React.FC<RigProps> = ({ d, far, mid, fore, fx, push = [1, 1.06
  *  frame. `focusX` is the x of the wide set that lands in the centre. */
 export const WideStage: React.FC<{ focusX?: number; children: React.ReactNode }> = ({ focusX = 960, children }) => {
   const k = VH / 1080;
-  return <div style={{ position: "absolute", left: VW / 2 - focusX * k, top: 0, width: 1920, height: 1080, transform: `scale(${k})`, transformOrigin: "0 0" }}>{children}</div>;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: VW / 2 - focusX * k,
+        top: 0,
+        width: 1920,
+        height: 1080,
+        transform: `scale(${k})`,
+        transformOrigin: "0 0",
+      }}
+    >
+      {children}
+    </div>
+  );
 };
 
 /** Particle field stretched over the vertical frame. */
 export const Fx: React.FC<{ kind: ParticleKind; count?: number; color?: string; seed?: string; opacity?: number; wind?: number }> = (p) => (
-  <div style={{ position: "absolute", left: (VW - 1920 * 1.8) / 2, top: -12, width: 1920, height: 1080, transform: "scale(1.8)", transformOrigin: "0 0" }}>
+  <div
+    style={{
+      position: "absolute",
+      left: (VW - 1920 * 1.8) / 2,
+      top: -12,
+      width: 1920,
+      height: 1080,
+      transform: "scale(1.8)",
+      transformOrigin: "0 0",
+    }}
+  >
     <ParticleFX {...p} />
   </div>
 );
 
-export const Cut: React.FC<{ from: number; to: number; flash?: string | null; children: React.ReactNode }> = ({ from, to, flash, children }) => (
+export const Cut: React.FC<{ from: number; to: number; flash?: string | null; children: React.ReactNode }> = ({
+  from,
+  to,
+  flash,
+  children,
+}) => (
   <Sequence from={Math.round(from)} durationInFrames={Math.max(1, Math.round(to) - Math.round(from))}>
     {children}
     {flash ? <Flash color={flash} /> : null}
   </Sequence>
 );
 
-export const Flash: React.FC<{ at?: number; color?: string; frames?: number; peak?: number }> = ({ at = 0, color = C.white, frames = TIMING.flash, peak = 0.7 }) => {
+export const Flash: React.FC<{ at?: number; color?: string; frames?: number; peak?: number }> = ({
+  at = 0,
+  color = C.white,
+  frames = TIMING.flash,
+  peak = 0.7,
+}) => {
   const frame = useCurrentFrame();
   const o = lerp(frame, [at, at + frames], [peak, 0]);
   if (frame < at || o <= 0) return null;
@@ -131,10 +191,18 @@ export const Grade: React.FC<{ vig?: number; grain?: number; w?: number; h?: num
   const frame = useCurrentFrame();
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      <AbsoluteFill style={{ background: `radial-gradient(ellipse 88% 72% at 50% 46%, ${SHADE.vignetteClear} 50%, ${vignette(vig)} 100%)` }} />
+      <AbsoluteFill
+        style={{ background: `radial-gradient(ellipse 88% 72% at 50% 46%, ${SHADE.vignetteClear} 50%, ${vignette(vig)} 100%)` }}
+      />
       <svg width={w} height={h} style={{ position: "absolute", inset: 0, opacity: grain, mixBlendMode: "overlay" }}>
         <defs>
-          <pattern id="vgrain" width={96} height={96} patternUnits="userSpaceOnUse" patternTransform={`translate(${(frame * 37) % 96} ${(frame * 53) % 96})`}>
+          <pattern
+            id="vgrain"
+            width={96}
+            height={96}
+            patternUnits="userSpaceOnUse"
+            patternTransform={`translate(${(frame * 37) % 96} ${(frame * 53) % 96})`}
+          >
             {Array.from({ length: 70 }).map((_, i) => (
               <rect key={i} x={(i * 47.3) % 96} y={(i * 71.9) % 96} width={1.6} height={1.6} fill={i % 3 ? C.white : C.stage} />
             ))}
@@ -147,9 +215,19 @@ export const Grade: React.FC<{ vig?: number; grain?: number; w?: number; h?: num
 };
 
 /** Anton title. Auto-fits to 900 px so it can never leave the safe zone. */
-export const VTitle: React.FC<{ at: number; text: string; y: number; x?: number; size?: number; color?: string; bg?: string; rot?: number; out?: number; max?: number; font?: string }> = ({
-  at, text, y, x = VW / 2, size = 130, color = C.white, bg, rot = 0, out, max = 880, font = FONTS.display,
-}) => {
+export const VTitle: React.FC<{
+  at: number;
+  text: string;
+  y: number;
+  x?: number;
+  size?: number;
+  color?: string;
+  bg?: string;
+  rot?: number;
+  out?: number;
+  max?: number;
+  font?: string;
+}> = ({ at, text, y, x = VW / 2, size = 130, color = C.white, bg, rot = 0, out, max = 880, font = FONTS.display }) => {
   const frame = useCurrentFrame();
   if (frame < at || (out !== undefined && frame > out + TIMING.fadeOut)) return null;
   const s = sp(frame, at, COMIC_SNAP);
@@ -158,35 +236,123 @@ export const VTitle: React.FC<{ at: number; text: string; y: number; x?: number;
   const fs = Math.min(size, max / (longest * 0.475));
   const o = Math.min(1, s * 1.6) * (out !== undefined ? lerp(frame, [out, out + TIMING.fadeOut], [1, 0]) : 1);
   return (
-    <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) scale(${0.55 + 0.45 * s}) rotate(${rot}deg)`, opacity: o, textAlign: "center", fontFamily: font, fontSize: fs, lineHeight: 1.08, color, letterSpacing: 1, whiteSpace: "nowrap", textShadow: bg ? "none" : SHADE.extrude }}>
+    <div
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        transform: `translate(-50%,-50%) scale(${0.55 + 0.45 * s}) rotate(${rot}deg)`,
+        opacity: o,
+        textAlign: "center",
+        fontFamily: font,
+        fontSize: fs,
+        lineHeight: 1.08,
+        color,
+        letterSpacing: 1,
+        whiteSpace: "nowrap",
+        textShadow: bg ? "none" : SHADE.extrude,
+      }}
+    >
       {lines.map((l, i) => (
-        <div key={i}>{bg ? <span style={{ display: "inline-block", background: bg, padding: "2px 28px 8px", borderRadius: RADIUS.tag, boxShadow: SHADE.card }}>{l}</span> : l}</div>
+        <div key={i}>
+          {bg ? (
+            <span
+              style={{ display: "inline-block", background: bg, padding: "2px 28px 8px", borderRadius: RADIUS.tag, boxShadow: SHADE.card }}
+            >
+              {l}
+            </span>
+          ) : (
+            l
+          )}
+        </div>
       ))}
     </div>
   );
 };
 
-export const VStamp: React.FC<{ at: number; text: string; y: number; x?: number; color?: string; rot?: number; size?: number; bg?: string; max?: number }> = ({ at, text, y, x = VW / 2, color = C.red, rot = -8, size = 100, bg = SHADE.stamp, max = 780 }) => {
+export const VStamp: React.FC<{
+  at: number;
+  text: string;
+  y: number;
+  x?: number;
+  color?: string;
+  rot?: number;
+  size?: number;
+  bg?: string;
+  max?: number;
+}> = ({ at, text, y, x = VW / 2, color = C.red, rot = -8, size = 100, bg = SHADE.stamp, max = 780 }) => {
   const frame = useCurrentFrame();
   if (frame < at) return null;
   const s = sp(frame, at, HEAVY_IMPACT);
   const fs = Math.min(size, max / (text.length * 0.52));
   return (
-    <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) scale(${2.4 - 1.4 * s}) rotate(${rot}deg)`, opacity: Math.min(1, s * 2), border: `10px solid ${color}`, borderRadius: 16, padding: "6px 30px 10px", color, fontFamily: FONTS.display, fontSize: fs, letterSpacing: 4, whiteSpace: "nowrap", background: bg }}>{text}</div>
+    <div
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        transform: `translate(-50%,-50%) scale(${2.4 - 1.4 * s}) rotate(${rot}deg)`,
+        opacity: Math.min(1, s * 2),
+        border: `10px solid ${color}`,
+        borderRadius: 16,
+        padding: "6px 30px 10px",
+        color,
+        fontFamily: FONTS.display,
+        fontSize: fs,
+        letterSpacing: 4,
+        whiteSpace: "nowrap",
+        background: bg,
+      }}
+    >
+      {text}
+    </div>
   );
 };
 
-export const Chip: React.FC<{ at: number; text: string; y: number; x?: number; color?: string; ink?: string }> = ({ at, text, y, x = VW / 2, color = C.red, ink = C.white }) => {
+export const Chip: React.FC<{ at: number; text: string; y: number; x?: number; color?: string; ink?: string }> = ({
+  at,
+  text,
+  y,
+  x = VW / 2,
+  color = C.red,
+  ink = C.white,
+}) => {
   const frame = useCurrentFrame();
   if (frame < at) return null;
   const s = sp(frame, at, COMIC_SNAP);
   return (
-    <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%,-50%) translateY(${(1 - s) * -40}px)`, opacity: Math.min(1, s * 1.6), background: color, color: ink, fontFamily: FONTS.body, fontWeight: 900, fontSize: 38, letterSpacing: 5, padding: "8px 26px", borderRadius: RADIUS.pill, whiteSpace: "nowrap" }}>{text}</div>
+    <div
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        transform: `translate(-50%,-50%) translateY(${(1 - s) * -40}px)`,
+        opacity: Math.min(1, s * 1.6),
+        background: color,
+        color: ink,
+        fontFamily: FONTS.body,
+        fontWeight: 900,
+        fontSize: 38,
+        letterSpacing: 5,
+        padding: "8px 26px",
+        borderRadius: RADIUS.pill,
+        whiteSpace: "nowrap",
+      }}
+    >
+      {text}
+    </div>
   );
 };
 
 /** Pops an svg group in at a point with a springy scale. */
-export const Pop: React.FC<{ at: number; x: number; y: number; out?: number; heavy?: boolean; children: React.ReactNode }> = ({ at, x, y, out, heavy, children }) => {
+export const Pop: React.FC<{ at: number; x: number; y: number; out?: number; heavy?: boolean; children: React.ReactNode }> = ({
+  at,
+  x,
+  y,
+  out,
+  heavy,
+  children,
+}) => {
   const frame = useCurrentFrame();
   if (frame < at) return null;
   const s = sp(frame, at, heavy ? HEAVY_IMPACT : COMIC_SNAP) * (out !== undefined ? lerp(frame, [out, out + TIMING.fadeOut], [1, 0]) : 1);
@@ -194,24 +360,57 @@ export const Pop: React.FC<{ at: number; x: number; y: number; out?: number; hea
 };
 
 /* ----------------------------------------------------------------- captions */
-const findCue = (t: number): CaptionCue | null => CAPTIONS.find((c) => t >= c.startSec && t < c.endSec) ?? null;
+const findCue = (cues: CaptionCue[], t: number): CaptionCue | null => cues.find((c) => t >= c.startSec && t < c.endSec) ?? null;
 
 /** Word-by-word captions. The defaults suit the vertical frame; WideCaptions in wide.tsx passes wide ones. */
-export const Captions: React.FC<{ x?: number; y?: number; width?: number; size?: number }> = ({ x = 500, y = 1390, width = 860, size = 82 }) => {
+export const Captions: React.FC<{ x?: number; y?: number; width?: number; size?: number; cues?: CaptionCue[] }> = ({
+  x = 500,
+  y = 1390,
+  width = 860,
+  size = 82,
+  cues = CAPTIONS,
+}) => {
   const frame = useCurrentFrame();
   const t = frame / FPS;
-  const cue = findCue(t);
+  const cue = findCue(cues, t);
   if (!cue) return null;
   const pop = lerp((t - cue.startSec) * FPS, [0, TIMING.captionPop], [0.86, 1]);
   const chars = cue.words.reduce((a, w) => a + w.w.length + 1, 0);
   const fs = Math.min(size, (width - 60) / (chars * 0.5));
   return (
-    <div style={{ position: "absolute", left: x, top: y, width, transform: `translate(-50%,-50%) scale(${pop})`, textAlign: "center", whiteSpace: "nowrap" }}>
+    <div
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        width,
+        transform: `translate(-50%,-50%) scale(${pop})`,
+        textAlign: "center",
+        whiteSpace: "nowrap",
+      }}
+    >
       {cue.words.map((w, i) => {
         const active = t >= w.s && t < w.e + 0.05;
         const color = w.h === "red" ? C.capRed : active || w.h === "gold" ? C.capGold : C.white;
         return (
-          <span key={i} style={{ display: "inline-block", margin: `0 ${Math.round(fs * 0.2)}px`, fontFamily: FONTS.display, fontSize: fs, lineHeight: 1.1, textTransform: "uppercase", color, transform: active ? "scale(1.1)" : "none", WebkitTextStroke: `7px ${C.captionEdge}`, paintOrder: "stroke fill", textShadow: SHADE.caption }}>{w.w}</span>
+          <span
+            key={i}
+            style={{
+              display: "inline-block",
+              margin: `0 ${Math.round(fs * 0.2)}px`,
+              fontFamily: FONTS.display,
+              fontSize: fs,
+              lineHeight: 1.1,
+              textTransform: "uppercase",
+              color,
+              transform: active ? "scale(1.1)" : "none",
+              WebkitTextStroke: `7px ${C.captionEdge}`,
+              paintOrder: "stroke fill",
+              textShadow: SHADE.caption,
+            }}
+          >
+            {w.w}
+          </span>
         );
       })}
     </div>

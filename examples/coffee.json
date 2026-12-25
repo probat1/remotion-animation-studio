@@ -7,6 +7,7 @@
       "id": "title",
       "type": "title",
       "duration": 4,
+      "say": "Coffee does not give you energy. It just hides how tired you are.",
       "heading": "Coffee does not give you *energy*",
       "sub": "It hides how tired you are",
       "visual": "coffee",
@@ -16,6 +17,7 @@
       "id": "adenosine",
       "type": "text-visual",
       "duration": 7,
+      "say": "While you are awake, a chemical called adenosine builds up in your brain. The more there is, the sleepier you feel. It is your brain counting the hours.",
       "heading": "Your brain *counts* the hours",
       "body": "While you are awake, a chemical called adenosine builds up. The more there is, the sleepier you feel.",
       "visual": "officeWorker",
@@ -28,6 +30,7 @@
       "id": "blocked",
       "type": "diagram",
       "duration": 8,
+      "say": "Caffeine is shaped a lot like adenosine, so it takes its seat. The tired signal cannot get through, and you feel awake. But the tiredness is still there, waiting.",
       "heading": "Caffeine takes its *seat*",
       "nodes": [
         { "label": "You drink it", "visual": "coffee" },
@@ -42,6 +45,7 @@
       "id": "timing",
       "type": "comparison",
       "duration": 8,
+      "say": "That is why timing matters. A cup at 9 in the morning is mostly gone by bedtime. A cup at 7 in the evening? About half of it can still be there at midnight.",
       "heading": "Same cup, different *night*",
       "left": { "label": "9 in the morning", "visual": "bed", "points": ["Mostly gone by bedtime"], "verdict": "good" },
       "right": { "label": "7 in the evening", "visual": "alarmClock", "points": ["About half left at midnight"], "verdict": "bad" }
@@ -50,6 +54,7 @@
       "id": "tips",
       "type": "list",
       "duration": 8,
+      "say": "So stop in the early afternoon. Drink some water too. And if you are tired every single day, the answer is probably not more coffee. It is more sleep.",
       "heading": "Use it *well*",
       "items": [
         { "text": "Stop in the early afternoon", "visual": "clock" },
@@ -63,6 +68,7 @@
       "id": "outro",
       "type": "outro",
       "duration": 4,
+      "say": "Coffee only borrows. Sleep is what pays it back. Good night.",
       "heading": "Coffee *borrows*. Sleep pays.",
       "sub": "Good night",
       "visual": "barista",

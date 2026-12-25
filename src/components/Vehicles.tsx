@@ -124,7 +124,10 @@ export const PoliceCar: React.FC<CarProps & { lightsHz?: number; lightsOn?: bool
           <circle cx={40} cy={-218} r={90} fill="#2A6BFF" opacity={blue ? 0.32 : 0.04} />
         </>
       ) : null}
-      <path d="M -300 -40 L -300 -110 Q -290 -130 -230 -134 L -150 -140 Q -110 -205 -40 -208 L 80 -208 Q 140 -204 180 -140 L 280 -132 Q 300 -128 300 -100 L 300 -40 Z" fill={color} />
+      <path
+        d="M -300 -40 L -300 -110 Q -290 -130 -230 -134 L -150 -140 Q -110 -205 -40 -208 L 80 -208 Q 140 -204 180 -140 L 280 -132 Q 300 -128 300 -100 L 300 -40 Z"
+        fill={color}
+      />
       <path d="M -300 -40 L -300 -96 L 300 -96 L 300 -40 Z" fill={shade} />
       <path d="M -136 -140 Q -100 -196 -40 -196 L 14 -196 L 14 -140 Z" fill="#273248" />
       <path d="M 30 -140 L 30 -196 L 80 -196 Q 130 -194 162 -140 Z" fill="#273248" />
@@ -148,14 +151,26 @@ export const PoliceCar: React.FC<CarProps & { lightsHz?: number; lightsOn?: bool
   );
 };
 
-export const Convertible: React.FC<CarProps> = ({ x, y, scale = 1, facing = 1, wheelRps = 0, color = "#C8322E", shade = "#9E2522", headlights }) => {
+export const Convertible: React.FC<CarProps> = ({
+  x,
+  y,
+  scale = 1,
+  facing = 1,
+  wheelRps = 0,
+  color = "#C8322E",
+  shade = "#9E2522",
+  headlights,
+}) => {
   const frame = useCurrentFrame();
   const spin = (frame / FPS) * wheelRps * 360;
   return (
     <g transform={`translate(${x} ${y}) scale(${scale * facing} ${scale})`}>
       <ellipse cx={0} cy={4} rx={320} ry={18} fill="#000" opacity={0.3} />
       {headlights ? <path d="M 300 -80 L 820 -150 L 820 20 Z" fill="#FFF2C0" opacity={0.2} /> : null}
-      <path d="M -320 -40 L -320 -110 Q -300 -128 -200 -130 L -60 -132 L -20 -176 L 10 -176 L -10 -132 L 290 -124 Q 320 -118 320 -90 L 320 -40 Z" fill={color} />
+      <path
+        d="M -320 -40 L -320 -110 Q -300 -128 -200 -130 L -60 -132 L -20 -176 L 10 -176 L -10 -132 L 290 -124 Q 320 -118 320 -90 L 320 -40 Z"
+        fill={color}
+      />
       <path d="M -320 -40 L -320 -84 L 320 -84 L 320 -40 Z" fill={shade} />
       <path d="M -150 -132 Q -150 -170 -110 -172 L -80 -172 L -80 -132 Z" fill="#3A2A22" />
       <rect x={-340} y={-56} width={40} height={12} rx={6} fill="#D8DDE3" />

@@ -40,7 +40,20 @@ export const NightLot: React.FC<{ pal: Palette; layer: L }> = ({ pal, layer }) =
     return (
       <>
         <Ground color={pal.ground} y={690} />
-        <Facade x={-300} y={330} w={760} h={370} color="#3A2A34" shade="#2A1D26" rows={3} cols={6} lit={0.3} litSeed="lotb" door={false} brick />
+        <Facade
+          x={-300}
+          y={330}
+          w={760}
+          h={370}
+          color="#3A2A34"
+          shade="#2A1D26"
+          rows={3}
+          cols={6}
+          lit={0.3}
+          litSeed="lotb"
+          door={false}
+          brick
+        />
         <Facade x={1560} y={380} w={700} h={320} color="#33263A" shade="#241A2A" rows={2} cols={5} lit={0.25} litSeed="lotc" door={false} />
       </>
     );
@@ -62,7 +75,12 @@ export const NightLot: React.FC<{ pal: Palette; layer: L }> = ({ pal, layer }) =
   );
 };
 
-export const Campus: React.FC<{ pal: Palette; layer: L; sign?: string; day?: boolean }> = ({ pal, layer, sign = "LIBRARY", day = true }) => {
+export const Campus: React.FC<{ pal: Palette; layer: L; sign?: string; day?: boolean }> = ({
+  pal,
+  layer,
+  sign = "LIBRARY",
+  day = true,
+}) => {
   const sky: Palette = day ? { ...pal, sky: ["#6FA8DC", "#A9CBE8", "#F5D9A8"] } : pal;
   if (layer === "far")
     return (
@@ -76,7 +94,22 @@ export const Campus: React.FC<{ pal: Palette; layer: L; sign?: string; day?: boo
       <>
         <Ground color={day ? "#6E8E4E" : pal.ground} y={690} />
         <BrickWall x={260} y={250} w={1400} h={450} color={day ? "#A0583E" : "#5A3330"} seed="lib" />
-        <Facade x={260} y={250} w={1400} h={450} color="rgba(0,0,0,0)" shade={day ? "#6E3A28" : "#2A1418"} rows={2} cols={7} lit={day ? 0 : 0.6} windowDark={day ? "#5D7FA6" : "#1D2236"} windowLit={pal.glow} columns sign={sign} litSeed="libw" />
+        <Facade
+          x={260}
+          y={250}
+          w={1400}
+          h={450}
+          color="rgba(0,0,0,0)"
+          shade={day ? "#6E3A28" : "#2A1418"}
+          rows={2}
+          cols={7}
+          lit={day ? 0 : 0.6}
+          windowDark={day ? "#5D7FA6" : "#1D2236"}
+          windowLit={pal.glow}
+          columns
+          sign={sign}
+          litSeed="libw"
+        />
         <Svg>
           <path d="M 220 250 L 960 120 L 1700 250 Z" fill={day ? "#7A4030" : "#3A1E1E"} />
           <rect x={840} y={176} width={240} height={50} fill={day ? "#EADFC8" : "#9A8A70"} />
@@ -119,7 +152,13 @@ export const LibraryInterior: React.FC<{ pal: Palette; layer: L }> = ({ pal, lay
   );
 };
 
-export const Precinct: React.FC<{ pal: Palette; layer: L; board?: boolean; boardProgress?: number; photos?: number }> = ({ pal, layer, board = true, boardProgress = 0, photos = 6 }) => {
+export const Precinct: React.FC<{ pal: Palette; layer: L; board?: boolean; boardProgress?: number; photos?: number }> = ({
+  pal,
+  layer,
+  board = true,
+  boardProgress = 0,
+  photos = 6,
+}) => {
   if (layer === "far")
     return (
       <>
@@ -136,14 +175,34 @@ export const Precinct: React.FC<{ pal: Palette; layer: L; board?: boolean; board
             {Array.from({ length: photos }).map((_, i) => {
               const col = i % 3;
               const row = Math.floor(i / 3);
-              return <Portrait key={i} x={-280 + col * 280} y={-110 + row * 210} w={120} h={140} hair={i % 3 === 1 ? "bob" : "long"} rot={(random(`bp-${i}`) - 0.5) * 10} />;
+              return (
+                <Portrait
+                  key={i}
+                  x={-280 + col * 280}
+                  y={-110 + row * 210}
+                  w={120}
+                  h={140}
+                  hair={i % 3 === 1 ? "bob" : "long"}
+                  rot={(random(`bp-${i}`) - 0.5) * 10}
+                />
+              );
             })}
             {Array.from({ length: photos }).map((_, i) => {
               const col = i % 3;
               const row = Math.floor(i / 3);
               return <Pin key={`p${i}`} x={-280 + col * 280} y={-190 + row * 210} />;
             })}
-            <RedString pts={[[-280, -190], [0, -190], [280, -190], [280, 20], [0, 20], [-280, 20]]} progress={boardProgress} />
+            <RedString
+              pts={[
+                [-280, -190],
+                [0, -190],
+                [280, -190],
+                [280, 20],
+                [0, 20],
+                [-280, 20],
+              ]}
+              progress={boardProgress}
+            />
           </Corkboard>
         ) : null}
         <rect x={-800} y={600} width={3520} height={8} fill="#000" opacity={0.15} />
@@ -196,11 +255,83 @@ export const NightAlley: React.FC<{ pal: Palette; layer: L }> = ({ pal, layer })
     return (
       <>
         <Ground color={pal.ground} y={700} />
-        <Facade x={-560} y={300} w={620} h={420} color="#5A4048" shade="#3A2830" rows={3} cols={4} lit={0.5} litSeed="sor1" gable roof="#2A1A22" columns windowLit={pal.glow} />
-        <Facade x={160} y={340} w={560} h={380} color="#4A3A50" shade="#30243A" rows={3} cols={4} lit={0.55} litSeed="sor2" gable roof="#241828" windowLit={pal.glow} />
-        <Facade x={820} y={320} w={600} h={400} color="#56404A" shade="#3A2832" rows={3} cols={4} lit={0.45} litSeed="sor3" gable roof="#2A1A22" columns windowLit={pal.glow} />
-        <Facade x={1520} y={350} w={560} h={370} color="#463A4E" shade="#2E2438" rows={3} cols={4} lit={0.5} litSeed="sor4" gable roof="#221628" windowLit={pal.glow} />
-        <Facade x={2180} y={330} w={600} h={390} color="#52404C" shade="#382832" rows={3} cols={4} lit={0.4} litSeed="sor5" gable roof="#2A1A22" windowLit={pal.glow} />
+        <Facade
+          x={-560}
+          y={300}
+          w={620}
+          h={420}
+          color="#5A4048"
+          shade="#3A2830"
+          rows={3}
+          cols={4}
+          lit={0.5}
+          litSeed="sor1"
+          gable
+          roof="#2A1A22"
+          columns
+          windowLit={pal.glow}
+        />
+        <Facade
+          x={160}
+          y={340}
+          w={560}
+          h={380}
+          color="#4A3A50"
+          shade="#30243A"
+          rows={3}
+          cols={4}
+          lit={0.55}
+          litSeed="sor2"
+          gable
+          roof="#241828"
+          windowLit={pal.glow}
+        />
+        <Facade
+          x={820}
+          y={320}
+          w={600}
+          h={400}
+          color="#56404A"
+          shade="#3A2832"
+          rows={3}
+          cols={4}
+          lit={0.45}
+          litSeed="sor3"
+          gable
+          roof="#2A1A22"
+          columns
+          windowLit={pal.glow}
+        />
+        <Facade
+          x={1520}
+          y={350}
+          w={560}
+          h={370}
+          color="#463A4E"
+          shade="#2E2438"
+          rows={3}
+          cols={4}
+          lit={0.5}
+          litSeed="sor4"
+          gable
+          roof="#221628"
+          windowLit={pal.glow}
+        />
+        <Facade
+          x={2180}
+          y={330}
+          w={600}
+          h={390}
+          color="#52404C"
+          shade="#382832"
+          rows={3}
+          cols={4}
+          lit={0.4}
+          litSeed="sor5"
+          gable
+          roof="#2A1A22"
+          windowLit={pal.glow}
+        />
       </>
     );
   return (
@@ -217,7 +348,13 @@ export const NightAlley: React.FC<{ pal: Palette; layer: L }> = ({ pal, layer })
   );
 };
 
-export const Highway: React.FC<{ pal: Palette; layer: L; speed?: number; night?: boolean; mountains?: boolean }> = ({ pal, layer, speed = 0, night = true, mountains = true }) => {
+export const Highway: React.FC<{ pal: Palette; layer: L; speed?: number; night?: boolean; mountains?: boolean }> = ({
+  pal,
+  layer,
+  speed = 0,
+  night = true,
+  mountains = true,
+}) => {
   const frame = useCurrentFrame();
   const off = (s: number) => (((frame * speed * s) % 2400) + 2400) % 2400;
   if (layer === "far")
@@ -257,7 +394,11 @@ export const DeepForest: React.FC<{ pal: Palette; layer: L; fog?: boolean }> = (
       <>
         <Sky pal={{ ...pal, sky: [pal.sky[0], pal.sky[1], pal.mid] }} stars={20} horizon={700} />
         <Pines color={pal.far} y={620} seed="df-far" size={1.1} density={1.6} />
-        {fog ? <Svg><rect x={-800} y={480} width={3520} height={260} fill="#C9C2D8" opacity={0.12} /></Svg> : null}
+        {fog ? (
+          <Svg>
+            <rect x={-800} y={480} width={3520} height={260} fill="#C9C2D8" opacity={0.12} />
+          </Svg>
+        ) : null}
       </>
     );
   if (layer === "mid")
@@ -342,17 +483,32 @@ export const Bar: React.FC<{ pal: Palette; layer: L }> = ({ pal, layer }) => {
               <g key={i}>
                 <circle cx={-200 + i * 300} cy={120} r={120} fill={pal.glow} opacity={0.12 * fl} />
                 <rect x={-200 + i * 300 - 2} y={0} width={4} height={90} fill="#1A0A08" />
-                <path d={`M ${-200 + i * 300 - 40} 120 L ${-200 + i * 300 + 40} 120 L ${-200 + i * 300 + 20} 86 L ${-200 + i * 300 - 20} 86 Z`} fill="#C9962E" />
+                <path
+                  d={`M ${-200 + i * 300 - 40} 120 L ${-200 + i * 300 + 40} 120 L ${-200 + i * 300 + 20} 86 L ${-200 + i * 300 - 20} 86 Z`}
+                  fill="#C9962E"
+                />
               </g>
             );
           })}
           <rect x={-800} y={300} width={3520} height={14} fill="#3A1A10" />
           <rect x={-800} y={460} width={3520} height={14} fill="#3A1A10" />
           {Array.from({ length: 34 }).map((_, i) => (
-            <Bottle key={i} x={-700 + i * 100} y={300} color={["#3F6B4A", "#8C2F2B", "#C9962E", "#2F4E7A", "#6B4A7A"][i % 5]} h={100 + (i % 3) * 20} />
+            <Bottle
+              key={i}
+              x={-700 + i * 100}
+              y={300}
+              color={["#3F6B4A", "#8C2F2B", "#C9962E", "#2F4E7A", "#6B4A7A"][i % 5]}
+              h={100 + (i % 3) * 20}
+            />
           ))}
           {Array.from({ length: 34 }).map((_, i) => (
-            <Bottle key={`b${i}`} x={-650 + i * 100} y={460} color={["#C9962E", "#3F6B4A", "#6B4A7A", "#8C2F2B"][i % 4]} h={90 + (i % 4) * 15} />
+            <Bottle
+              key={`b${i}`}
+              x={-650 + i * 100}
+              y={460}
+              color={["#C9962E", "#3F6B4A", "#6B4A7A", "#8C2F2B"][i % 4]}
+              h={90 + (i % 4) * 15}
+            />
           ))}
         </Svg>
       </>
@@ -366,7 +522,19 @@ export const Bar: React.FC<{ pal: Palette; layer: L }> = ({ pal, layer }) => {
 };
 
 export const LakePark: React.FC<{ pal: Palette; layer: L }> = ({ layer }) => {
-  const sunny: Palette = { name: "summer", sky: ["#4F9AD8", "#8EC6EC", "#F7E2B0"], ground: "#7FA850", mid: "#4E7A3A", far: "#6C8E7A", accent: "#FF3B30", accent2: "#F4B942", glow: "#FFF2C8", paper: "#F3E6C8", ink: "#1A1A1A", shadow: "rgba(0,0,0,0.3)" };
+  const sunny: Palette = {
+    name: "summer",
+    sky: ["#4F9AD8", "#8EC6EC", "#F7E2B0"],
+    ground: "#7FA850",
+    mid: "#4E7A3A",
+    far: "#6C8E7A",
+    accent: "#FF3B30",
+    accent2: "#F4B942",
+    glow: "#FFF2C8",
+    paper: "#F3E6C8",
+    ink: "#1A1A1A",
+    shadow: "rgba(0,0,0,0.3)",
+  };
   if (layer === "far")
     return (
       <>
@@ -381,7 +549,11 @@ export const LakePark: React.FC<{ pal: Palette; layer: L }> = ({ layer }) => {
         <Lake y={560} color="#2F6E9E" color2="#6FB0D8" />
         <Svg>
           <path d="M -800 760 Q 400 700 960 720 Q 1600 740 2720 700 L 2720 1200 L -800 1200 Z" fill="#E9D3A0" />
-          <path d="M -800 760 Q 400 700 960 720 Q 1600 740 2720 700 L 2720 720 Q 1600 760 960 740 Q 400 720 -800 780 Z" fill="#FFFFFF" opacity={0.35} />
+          <path
+            d="M -800 760 Q 400 700 960 720 Q 1600 740 2720 700 L 2720 720 Q 1600 760 960 740 Q 400 720 -800 780 Z"
+            fill="#FFFFFF"
+            opacity={0.35}
+          />
         </Svg>
       </>
     );
@@ -406,7 +578,10 @@ export const Courtroom: React.FC<{ pal: Palette; layer: L }> = ({ layer }) => {
           ))}
           <circle cx={960} cy={180} r={110} fill="#C9962E" />
           <circle cx={960} cy={180} r={92} fill="#8A6420" />
-          <path d="M 960 110 L 980 160 L 1030 160 L 990 190 L 1006 240 L 960 210 L 914 240 L 930 190 L 890 160 L 940 160 Z" fill="#E8C46A" />
+          <path
+            d="M 960 110 L 980 160 L 1030 160 L 990 190 L 1006 240 L 960 210 L 914 240 L 930 190 L 890 160 L 940 160 Z"
+            fill="#E8C46A"
+          />
         </Svg>
       </>
     );
@@ -502,7 +677,22 @@ export const Suburb: React.FC<{ pal: Palette; layer: L }> = ({ pal, layer }) => 
       <>
         <Ground color={pal.ground} y={700} />
         {[-500, 120, 760, 1400, 2040].map((x, i) => (
-          <Facade key={i} x={x} y={470} w={440} h={250} color={["#3A4060", "#454A6A", "#3C4262", "#4A4E6E", "#3A3E5E"][i]} shade="#262A44" rows={1} cols={3} lit={0.15} litSeed={`sub${i}`} gable roof="#1E2238" windowLit={pal.glow} />
+          <Facade
+            key={i}
+            x={x}
+            y={470}
+            w={440}
+            h={250}
+            color={["#3A4060", "#454A6A", "#3C4262", "#4A4E6E", "#3A3E5E"][i]}
+            shade="#262A44"
+            rows={1}
+            cols={3}
+            lit={0.15}
+            litSeed={`sub${i}`}
+            gable
+            roof="#1E2238"
+            windowLit={pal.glow}
+          />
         ))}
         <Fence y={720} color="#2A2E48" />
       </>
