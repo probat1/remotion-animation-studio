@@ -139,7 +139,7 @@ npm run dev
 npm run build
 ```
 
-`npm run check` finds type errors and any timing word that is not in the voiceover. `npm run build` renders the Demo; change the composition name in `package.json` for your own. `python scripts/export_srt.py out/captions.srt` writes a subtitle file.
+`npm run check` finds type errors and style problems. `npm run check:voice` finds any timing word that is not in the voiceover. `npm run build` renders the Demo; change the composition name in `package.json` for your own. `python scripts/export_srt.py out/captions.srt` writes a subtitle file.
 
 ## Style tips
 

@@ -2,7 +2,7 @@ import React from "react";
 import { AbsoluteFill } from "remotion";
 import { FilmGrain, Vignette } from "../components/CameraRig";
 import { Ambience, SceneEntry } from "../components/EditorialWipe";
-import { ACT_PALETTES, Palette } from "../theme";
+import { ACT_PALETTES, C, Palette } from "../theme";
 import { SceneTiming, sceneById } from "../timing";
 
 const normW = (w: string) => w.toLowerCase().replace(/[^a-z0-9']/g, "");
@@ -61,7 +61,7 @@ export const SceneShell: React.FC<{
   vignette?: number;
   children: React.ReactNode;
 }> = ({ sc, entry = "cut", entryFrames, entryColor, ambience = [], grain = 0.07, vignette = 0.6, children }) => (
-  <AbsoluteFill style={{ background: "#000", overflow: "hidden" }}>
+  <AbsoluteFill style={{ background: C.stage, overflow: "hidden" }}>
     {children}
     <Vignette strength={vignette} />
     <FilmGrain opacity={grain} />

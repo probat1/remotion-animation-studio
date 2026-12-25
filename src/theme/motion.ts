@@ -1,13 +1,8 @@
 import { Easing, interpolate, random, spring } from "remotion";
-import { loadFont as loadAnton } from "@remotion/google-fonts/Anton";
-import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
-import { loadFont as loadPlayfair } from "@remotion/google-fonts/PlayfairDisplay";
-import { loadFont as loadSpecialElite } from "@remotion/google-fonts/SpecialElite";
-import { loadFont as loadVT323 } from "@remotion/google-fonts/VT323";
-import { loadFont as loadCaveat } from "@remotion/google-fonts/Caveat";
+import { FPS } from "./layout";
 
 /* =============================================================================
- * Studio theme: fonts, colours, springs and motion helpers.
+ * Motion: springs, easings, timings and small animation helpers.
  * -----------------------------------------------------------------------------
  * MOTION RULES
  * 1. Never start everything on the same frame. The hero lands first, details
@@ -18,19 +13,6 @@ import { loadFont as loadCaveat } from "@remotion/google-fonts/Caveat";
  * 4. Hold a punchline for 0.3 to 0.6 s before cutting.
  * 5. Nothing is ever fully static: every shot has a slow push or drift.
  * ========================================================================== */
-
-export const FPS = 60;
-export const W = 1920;
-export const H = 1080;
-
-export const FONTS = {
-  display: loadAnton().fontFamily,
-  body: loadInter("normal", { weights: ["400", "600", "800", "900"], subsets: ["latin"] }).fontFamily,
-  serif: loadPlayfair("normal", { weights: ["700", "900"], subsets: ["latin"] }).fontFamily,
-  type: loadSpecialElite().fontFamily,
-  crt: loadVT323().fontFamily,
-  hand: loadCaveat("normal", { weights: ["700"], subsets: ["latin"] }).fontFamily,
-};
 
 /* ------------------------------------------------------------------ springs */
 export const SMOOTH_REVEAL = Easing.bezier(0.22, 1, 0.36, 1);
@@ -82,97 +64,43 @@ export const overshoot = (frame: number, delay = 0, dur = 13) =>
     easing: Easing.out(Easing.quad),
   });
 
-/* ------------------------------------------------------------- color arc */
-export interface Palette {
-  name: string;
-  sky: [string, string, string];
-  ground: string;
-  mid: string;
-  far: string;
-  accent: string;
-  accent2: string;
-  glow: string;
-  paper: string;
-  ink: string;
-  shadow: string;
-}
+/* ------------------------------------------------------------------ timings
+ * All in frames at 60 fps, so 60 = one second. Scenes read them from here. */
+export const TIMING = {
+  /** The heading starts: the first thing to move. */
+  heading: 4,
+  /** The line under the heading. */
+  sub: 16,
+  /** The main picture lands. */
+  visual: 12,
+  /** The first list item, card or diagram box. */
+  firstItem: 34,
+  /** Longest wait between two items. Short scenes use less. */
+  itemGap: 66,
+  /** Share of the scene by which every item has arrived. The rest is reading time. */
+  itemsDoneBy: 0.62,
+  /** A box appears, then its arrow draws for this long. */
+  draw: 20,
+  /** Things fade out. */
+  fadeOut: 8,
+  /** The white flash on a cut. */
+  flash: 4,
+  /** A caption pops up to full size. */
+  captionPop: 6,
+  /** A fade, wipe or iris into a scene. */
+  transition: 24,
+  /** Music fades in and out. */
+  musicFade: 45,
+} as const;
 
-/** One palette per act, so the story has a visible colour arc:
- *  1 warm gold, 2 tense indigo, 3 crimson, 4 cold dawn. */
-export const ACT_PALETTES: Record<1 | 2 | 3 | 4, Palette> = {
-  1: {
-    name: "sodium-gold",
-    sky: ["#1b1430", "#4a2c3c", "#c9733f"],
-    ground: "#2a1d24",
-    mid: "#5b3a3f",
-    far: "#3a2838",
-    accent: "#F4B942",
-    accent2: "#FF8A3D",
-    glow: "#FFD27A",
-    paper: "#F3E6C8",
-    ink: "#2B1D14",
-    shadow: "rgba(20,8,10,0.45)",
-  },
-  2: {
-    name: "indigo-night",
-    sky: ["#0c1024", "#1d2445", "#3d4a78"],
-    ground: "#141827",
-    mid: "#283152",
-    far: "#1a2040",
-    accent: "#FF3B30",
-    accent2: "#7FB2FF",
-    glow: "#C9D8FF",
-    paper: "#E9E2D0",
-    ink: "#141420",
-    shadow: "rgba(4,6,20,0.5)",
-  },
-  3: {
-    name: "crimson-night",
-    sky: ["#0a0508", "#2a0a14", "#6b1424"],
-    ground: "#160a0e",
-    mid: "#3a1320",
-    far: "#240c16",
-    accent: "#FF3B30",
-    accent2: "#FF7A45",
-    glow: "#FFB199",
-    paper: "#EADBCB",
-    ink: "#1a0a0c",
-    shadow: "rgba(10,0,4,0.55)",
-  },
-  4: {
-    name: "dawn-cerulean",
-    sky: ["#0f2a44", "#3f7fb0", "#f2c48d"],
-    ground: "#1b2c3a",
-    mid: "#2f5674",
-    far: "#5a87a8",
-    accent: "#4FC3F7",
-    accent2: "#F4B942",
-    glow: "#E8F6FF",
-    paper: "#F4EEE2",
-    ink: "#0f1c28",
-    shadow: "rgba(5,15,30,0.45)",
-  },
-};
-
-export const C = {
-  red: "#FF3B30",
-  gold: "#F4B942",
-  capGold: "#FFD166",
-  capRed: "#FF4D4D",
-  white: "#FFFFFF",
-  black: "#0B0B0F",
-  skin: "#F1C6A3",
-  skinShade: "#D9A07E",
-  skin2: "#E8B48F",
-  skin2Shade: "#C98E6A",
-  tan: "#C9A36B",
-  carTan: "#C8A46A",
-  carOrange: "#E07A2E",
-  police: "#1E2A44",
-  paper: "#F3E6C8",
-  cork: "#B8875A",
-  sepia: "#7A5A3A",
-};
+/** Camera moves a storyboard can ask for. Zoom is [start, end]; pan is in pixels, [start, end]. */
+export const CAMERA = {
+  "push-in": { push: [1, 1.07], pan: [0, 0] },
+  "pull-out": { push: [1.08, 1.01], pan: [0, 0] },
+  "pan-left": { push: [1.06, 1.06], pan: [36, -36] },
+  "pan-right": { push: [1.06, 1.06], pan: [-36, 36] },
+  hold: { push: [1, 1.02], pan: [0, 0] },
+} as const satisfies Record<string, { push: readonly [number, number]; pan: readonly [number, number] }>;
 
 /** Small deterministic helpers */
 export const rnd = (seed: string, min = 0, max = 1) => min + random(seed) * (max - min);

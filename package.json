@@ -11,7 +11,9 @@
   "private": true,
   "scripts": {
     "dev": "remotion studio",
-    "check": "tsc --noEmit && python scripts/check_sync.py",
+    "check": "tsc --noEmit && tsx scripts/check_style.ts",
+    "check:voice": "python scripts/check_sync.py",
+    "stills": "node scripts/stills.mjs",
     "audio": "python scripts/build_audio.py",
     "music": "python scripts/build_music.py",
     "physics": "node scripts/bake_physics.mjs",
