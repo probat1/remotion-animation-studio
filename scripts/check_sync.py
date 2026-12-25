@@ -61,9 +61,16 @@ for f in files:
 total = sum(s["durationFrames"] for s in tm["scenes"])
 if total != tm["total_frames"]:
     errors.append(f"scene durations sum {total} != TOTAL_FRAMES {tm['total_frames']}")
-with wave.open(os.path.join(ROOT, "public", "voiceover.wav"), "rb") as w:
-    vo = w.getnframes() / w.getframerate()
 last = tm["words"][-1]["e"]
+# The voiceover is not stored in the repo, so a fresh clone does not have it yet.
+# Then the video's own length stands in for it, and the word checks still run.
+voice_path = os.path.join(ROOT, "public", "voiceover.wav")
+if os.path.exists(voice_path):
+    with wave.open(voice_path, "rb") as w:
+        vo = w.getnframes() / w.getframerate()
+else:
+    vo = tm["total_frames"] / tm.get("fps", 60)
+    print("note: public/voiceover.wav is missing; run `npm run audio` to check against the real voice")
 if not (last <= vo):
     errors.append(f"last word {last:.3f}s beyond voiceover {vo:.3f}s")
 caps = open(os.path.join(ROOT, "src", "captions.ts"), encoding="utf-8").read()
