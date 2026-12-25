@@ -26,7 +26,6 @@ Someone links this repo to an AI agent, pastes a storyboard, and gets a Remotion
 ## Next
 
 - [ ] A demo video with sound at the top of the README
-- [ ] A fresh `docs/images/sets.jpg`: two sets in it still show a black strip that is fixed in the code
 - [ ] Add topics on the GitHub page
 
 ## Good to know
