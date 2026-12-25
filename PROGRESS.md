@@ -17,12 +17,12 @@ Someone links this repo to an AI agent, pastes a storyboard, and gets a Remotion
 - [x] Stage 7: `npm run check` passes on a fresh clone; `examples/led-resistor.json` rendered in full (40 seconds) and looked at
 
 - [x] Sound effects rebuilt so that bass no longer cancels out on phone speakers
+- [x] `storyboard-kit` merged into `main`
 
 ## Next
 
-- [ ] The owner looks at the video and the README, then merges `storyboard-kit` into `main`
+- [ ] Add the description and topics on the GitHub page
 
 ## Good to know
 
-- The message for AI agents in the README works for other people once this branch is merged into `main`.
 - The music is an 18.9 second loop. For a longer tune, change `scripts/build_music.py`.
