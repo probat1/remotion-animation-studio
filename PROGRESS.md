@@ -30,6 +30,7 @@ Someone links this repo to an AI agent, pastes a storyboard, and gets a Remotion
 
 ## Good to know
 
+- `npm run dev` loads `scripts/local_only.cjs`, because the Studio has no password and would otherwise be open to the whole Wi-Fi.
 - Sound scripts write WAV files. `npm run sfx:pack` turns them into the MP3s that the videos play.
 - Word times in a storyboard voiceover are estimated from pauses and word length. Scene cuts are exact.
 - The music is an 18.9 second loop. For a longer tune, change `scripts/build_music.py`.

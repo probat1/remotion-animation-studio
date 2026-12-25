@@ -88,7 +88,7 @@ const askGemini = async (text: string, voice: string, style: string) => {
 const askMicrosoft = (text: string, voice: string, file: string) => {
   let problem = "";
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const run = spawnSync("python", ["-m", "edge_tts", "--voice", voice, "--text", text, "--write-media", file], { encoding: "utf8" });
+    const run = spawnSync("python", ["-m", "edge_tts", `--voice=${voice}`, `--text=${text}`, "--write-media", file], { encoding: "utf8" });
     if (run.status === 0 && fs.statSync(file).size > 0) return;
     problem = run.error?.message ?? run.stderr.trim().split("\n").pop() ?? "";
     if (run.error || problem.includes("No module named"))

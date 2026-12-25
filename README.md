@@ -26,7 +26,7 @@ npm ci
 npm run dev
 ```
 
-The Studio opens in your browser. Pick **Storyboard** or anything in the **Examples** folder.
+The Studio opens in your browser. Start it this way and not with `npx remotion studio`: the Studio can edit project files, and this command keeps it private to your computer. Pick **Storyboard** or anything in the **Examples** folder.
 
 To render a video:
 

@@ -10,7 +10,7 @@
   },
   "private": true,
   "scripts": {
-    "dev": "remotion studio",
+    "dev": "node --require ./scripts/local_only.cjs node_modules/@remotion/cli/remotion-cli.js studio",
     "validate": "tsx scripts/validate.ts",
     "format": "prettier --write src scripts tests",
     "voice": "tsx scripts/voice.ts",
@@ -27,12 +27,12 @@
     "build": "remotion render src/index.ts Demo out/demo.mp4 --codec=h264 --crf=16 --pixel-format=yuv420p --audio-bitrate=320k"
   },
   "dependencies": {
-    "@remotion/cli": "4.0.550",
-    "@remotion/google-fonts": "4.0.550",
-    "@remotion/paths": "4.0.550",
+    "@remotion/cli": "4.0.551",
+    "@remotion/google-fonts": "4.0.551",
+    "@remotion/paths": "4.0.551",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "remotion": "4.0.550",
+    "remotion": "4.0.551",
     "zod": "4.6.7"
   },
   "devDependencies": {

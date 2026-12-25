@@ -39,7 +39,7 @@ export const voiceFolder = (title: string) => {
 /** A scene's recording, or null when there is none or its text has changed since. */
 export const voiceOf = (scene: { id: string; say?: string }, track: VoiceTrack | null | undefined): SceneVoice | null => {
   const voice = track?.scenes[scene.id];
-  return voice && voice.say === scene.say ? voice : null;
+  return scene.say && voice?.say === scene.say ? voice : null;
 };
 
 /** A scene lasts as long as the storyboard says, or longer if the voice needs it. */

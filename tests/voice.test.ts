@@ -77,6 +77,7 @@ test("a scene grows to fit its voice, and an old recording is ignored", () => {
   assert.equal(secondsWithVoice({ id: "a", say: "Hello there", duration: 9 }, track), 9);
   assert.equal(secondsWithVoice({ id: "a", say: "New words", duration: 4 }, track), 4);
   assert.equal(voiceOf({ id: "b", say: "Hello there" }, track), null);
+  assert.equal(voiceOf({ id: "constructor" }, track), null); // a name that every object has
 });
 
 test("every title gets a safe folder name", () => {
