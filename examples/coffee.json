@@ -1,0 +1,74 @@
+{
+  "title": "How coffee keeps you awake",
+  "format": "vertical",
+  "palette": "gold",
+  "scenes": [
+    {
+      "id": "title",
+      "type": "title",
+      "duration": 4,
+      "heading": "Coffee does not give you *energy*",
+      "sub": "It hides how tired you are",
+      "visual": "coffee",
+      "transition": "fade"
+    },
+    {
+      "id": "adenosine",
+      "type": "text-visual",
+      "duration": 7,
+      "heading": "Your brain *counts* the hours",
+      "body": "While you are awake, a chemical called adenosine builds up. The more there is, the sleepier you feel.",
+      "visual": "officeWorker",
+      "pose": "think",
+      "expression": "sad",
+      "background": "Kitchen",
+      "transition": "wipe"
+    },
+    {
+      "id": "blocked",
+      "type": "diagram",
+      "duration": 8,
+      "heading": "Caffeine takes its *seat*",
+      "nodes": [
+        { "label": "You drink it", "visual": "coffee" },
+        { "label": "Signal blocked", "visual": "lock" },
+        { "label": "You feel awake", "visual": "eye" }
+      ],
+      "caption": "The tiredness is still there, waiting",
+      "transition": "iris",
+      "motion": "hold"
+    },
+    {
+      "id": "timing",
+      "type": "comparison",
+      "duration": 8,
+      "heading": "Same cup, different *night*",
+      "left": { "label": "9 in the morning", "visual": "bed", "points": ["Mostly gone by bedtime"], "verdict": "good" },
+      "right": { "label": "7 in the evening", "visual": "alarmClock", "points": ["About half left at midnight"], "verdict": "bad" }
+    },
+    {
+      "id": "tips",
+      "type": "list",
+      "duration": 8,
+      "heading": "Use it *well*",
+      "items": [
+        { "text": "Stop in the early afternoon", "visual": "clock" },
+        { "text": "Drink some water too", "visual": "waterDrop" },
+        { "text": "Tired every day? Sleep more", "visual": "sleep" }
+      ],
+      "transition": "wipe",
+      "motion": "pan-right"
+    },
+    {
+      "id": "outro",
+      "type": "outro",
+      "duration": 4,
+      "heading": "Coffee *borrows*. Sleep pays.",
+      "sub": "Good night",
+      "visual": "barista",
+      "pose": "wave",
+      "expression": "grin",
+      "motion": "pull-out"
+    }
+  ]
+}

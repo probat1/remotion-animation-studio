@@ -1,0 +1,75 @@
+{
+  "title": "Why every LED needs a resistor",
+  "format": "wide",
+  "palette": "indigo",
+  "scenes": [
+    {
+      "id": "title",
+      "type": "title",
+      "duration": 4,
+      "heading": "Why every LED needs a *resistor*",
+      "sub": "A tiny part that saves lives. LED lives.",
+      "visual": "led",
+      "transition": "fade"
+    },
+    {
+      "id": "one-way",
+      "type": "text-visual",
+      "duration": 7,
+      "heading": "An LED is a *one-way* street",
+      "body": "Current flows from the long leg to the short leg. Above about 2 volts, a red LED lets a lot of it through.",
+      "visual": "scientist2",
+      "pose": "present",
+      "background": "ScienceLab",
+      "transition": "wipe"
+    },
+    {
+      "id": "with-without",
+      "type": "comparison",
+      "duration": 8,
+      "heading": "Same battery, two *endings*",
+      "left": { "label": "No resistor", "visual": "ledBurnt", "points": ["Too much current", "Gets hot and dies"], "verdict": "bad" },
+      "right": { "label": "With resistor", "visual": "led", "points": ["About 18 milliamps", "Shines for years"], "verdict": "good" }
+    },
+    {
+      "id": "circuit",
+      "type": "diagram",
+      "duration": 8,
+      "heading": "The whole *circuit*",
+      "nodes": [
+        { "label": "9V battery", "visual": "battery" },
+        { "label": "Switch", "visual": "switch" },
+        { "label": "Resistor", "visual": "resistor" },
+        { "label": "LED", "visual": "led" }
+      ],
+      "loop": true,
+      "caption": "Current needs a closed loop",
+      "transition": "iris",
+      "motion": "hold"
+    },
+    {
+      "id": "pick-one",
+      "type": "list",
+      "duration": 9,
+      "heading": "Pick yours in *3 steps*",
+      "items": [
+        { "text": "Battery minus LED: 9V - 2V = 7V", "visual": "battery" },
+        { "text": "Divide by 20 mA: 7 / 0.02 = 350 ohms", "visual": "calculator" },
+        { "text": "Take the next common size up: 390 ohms", "visual": "resistor" }
+      ],
+      "transition": "wipe",
+      "motion": "pan-left"
+    },
+    {
+      "id": "outro",
+      "type": "outro",
+      "duration": 4,
+      "heading": "One resistor. *Happy LED.*",
+      "sub": "Now go and build it",
+      "visual": "robot",
+      "pose": "cheer",
+      "expression": "grin",
+      "motion": "pull-out"
+    }
+  ]
+}

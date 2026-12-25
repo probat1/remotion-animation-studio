@@ -4,9 +4,22 @@ import { Demo } from "./Demo";
 import { DemoWide } from "./DemoWide";
 import * as G from "./Gallery";
 import { MOMENTS_FRAMES, MomentsDemo } from "./MomentsDemo";
+import { StoryboardVideo, storyboardMetadata } from "./storyboard/Storyboard";
+import { StoryboardInput, storyboardSchema } from "./storyboard/schema";
 import { FPS, TOTAL_FRAMES } from "./timing";
+import coffee from "../examples/coffee.json";
+import ledResistor from "../examples/led-resistor.json";
+
+/** Example storyboards. Each one is shown in both formats. */
+const examples: Array<[string, StoryboardInput]> = [
+  ["led-resistor", ledResistor as StoryboardInput],
+  ["coffee", coffee as StoryboardInput],
+];
+/** Length and size come from the storyboard; these numbers are only used until it has been read. */
+const fromStoryboard = { component: StoryboardVideo, schema: storyboardSchema, calculateMetadata: storyboardMetadata, durationInFrames: 1, fps: FPS, width: 1920, height: 1080 };
 
 const sheets: Array<[string, React.FC, number]> = [
+  ["StoryboardPictures", G.PicturesSheet, G.PICTURES_H],
   ["CharactersModern", G.ModernCast, G.MODERN_H],
   ["CharactersHistory", G.HistoryCast, G.HISTORY_H],
   ["CharactersFantasy", G.FantasyCast, G.FANTASY_H],
@@ -29,6 +42,13 @@ const sheets: Array<[string, React.FC, number]> = [
 
 export const Root: React.FC = () => (
   <>
+    {/* Renders any storyboard: npx remotion render Storyboard --props=my-storyboard.json */}
+    <Composition id="Storyboard" {...fromStoryboard} defaultProps={examples[0][1]} />
+    <Folder name="Examples">
+      {examples.flatMap(([name, board]) =>
+        (["wide", "vertical"] as const).map((format) => <Composition key={name + format} id={`Example-${name}-${format}`} {...fromStoryboard} defaultProps={{ ...board, format }} />),
+      )}
+    </Folder>
     <Composition id="Demo" component={Demo} durationInFrames={TOTAL_FRAMES} fps={FPS} width={1080} height={1920} />
     <Composition id="DemoWide" component={DemoWide} durationInFrames={TOTAL_FRAMES} fps={FPS} width={1920} height={1080} />
     <Composition id="Moments" component={MomentsDemo} durationInFrames={MOMENTS_FRAMES} fps={FPS} width={1920} height={1080} />

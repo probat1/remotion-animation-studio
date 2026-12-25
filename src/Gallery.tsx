@@ -19,7 +19,9 @@ import * as Sets from "./components/Sets";
 import * as MoreSets from "./components/MoreSets";
 import * as Cars from "./components/Vehicles";
 import { Expression, FANTASY, HISTORY, Hold, LOOKS, Look, MODERN, POSES, PuppetCharacter, vary } from "./components/PuppetCharacter";
-import { ACT_PALETTES, FONTS } from "./theme";
+import { Picture } from "./scenes/Picture";
+import { PICTURES } from "./storyboard/pictures";
+import { ACT_PALETTES, C, FONTS } from "./theme";
 
 /* Contact sheets of every asset, labelled with the name you use in code. */
 
@@ -41,6 +43,13 @@ export const sheetHeight = (n: number, cols: number, cellH: number) => 180 + Mat
 /** Fits art into a cell: `box` is the visible area as [x, y, w, h]. */
 const Fit: React.FC<{ box: [number, number, number, number]; children: React.ReactNode }> = ({ box, children }) => (
   <svg viewBox={box.join(" ")} width="100%" height="100%" style={{ position: "absolute", inset: 0 }}>{children}</svg>
+);
+
+/** Every picture name a storyboard can use, drawn the way the scenes draw it. */
+const pictures = Object.keys(PICTURES);
+export const PICTURES_H = sheetHeight(pictures.length, 11, 190);
+export const PicturesSheet: React.FC = () => (
+  <Sheet title={`STORYBOARD PICTURES  ·  ${pictures.length}`} cols={11} cellW={152} cellH={190} bg={C.cream} items={pictures.map((k) => [k, <Fit key={k} box={[0, 0, 152, 190]}><Picture name={k} x={76} y={79} w={130} h={130} at={-60} /></Fit>])} />
 );
 
 const HUMAN: [number, number, number, number] = [-150, -600, 440, 700];
