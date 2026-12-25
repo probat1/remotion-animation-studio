@@ -1,11 +1,160 @@
-# Remotion animation studio
+# Remotion Animation Studio
 
-Everything you need to make animated videos in code: talking cartoon characters, sets, props, vehicles, captions, music and sound effects. Built with [Remotion](https://www.remotion.dev) (React and TypeScript).
+Paste a storyboard, get an animated explainer video in one fixed cartoon style, made with code.
 
-![Modern characters](docs/images/characters.jpg)
+![Demo: an LED explainer made from a storyboard](docs/images/demo.gif)
+
+This 40 second video comes from one file, [examples/led-resistor.json](examples/led-resistor.json). There is no video editor involved: a storyboard goes in, and [Remotion](https://www.remotion.dev) (React and TypeScript) draws every frame.
+
+- Six scene types: title, text with visual, list, comparison, diagram and outro
+- Wide (1920x1080) and vertical (1080x1920) from the same storyboard
+- 121 ready pictures, 290 characters and 24 sets to name in a storyboard, plus music and sound effects
+- Clear error messages when a storyboard has a mistake
+- Written so that an AI agent can follow it from start to finish
+
+## Quick start
+
+You need [Node.js](https://nodejs.org) 18 or newer.
+
+```
+git clone https://github.com/probat1/remotion-animation-studio.git
+cd remotion-animation-studio
+npm ci
+npm run dev
+```
+
+The Studio opens in your browser. Pick **Storyboard** or anything in the **Examples** folder.
+
+To render a video:
+
+```
+npm run render -- out/led-resistor.mp4 --props=examples/led-resistor.json
+```
+
+## Use it with an AI agent
+
+Give the agent this message with your storyboard under it. Rough notes are fine.
+
+```
+Use this repo: https://github.com/probat1/remotion-animation-studio
+Clone it, read AGENTS.md and follow its steps exactly.
+Turn the storyboard below into a video in the repo's fixed style.
+Format: wide (or vertical).
+Show me the still frames before you render the full video.
+
+STORYBOARD:
+<paste your storyboard here>
+```
+
+[AGENTS.md](AGENTS.md) has the steps, [STYLE.md](STYLE.md) has the look and [docs/STORYBOARD.md](docs/STORYBOARD.md) has the format.
+
+## Storyboard format
+
+```json
+{
+  "title": "Why every LED needs a resistor",
+  "format": "wide",
+  "palette": "indigo",
+  "scenes": [
+    {
+      "id": "circuit",
+      "type": "diagram",
+      "duration": 8,
+      "heading": "The whole *circuit*",
+      "nodes": [
+        { "label": "9V battery", "visual": "battery" },
+        { "label": "Resistor", "visual": "resistor" },
+        { "label": "LED", "visual": "led" }
+      ],
+      "loop": true,
+      "motion": "hold",
+      "transition": "iris"
+    }
+  ]
+}
+```
+
+Each scene has an id, a duration in seconds, its text and pictures, a camera motion and a transition. The video's length is worked out for you. Every field and picture name is in [docs/STORYBOARD.md](docs/STORYBOARD.md).
+
+Check a storyboard without rendering it:
+
+```
+npm run validate -- examples/led-resistor.json
+```
+
+Mistakes come back as sentences:
+
+```
+The storyboard has 2 problems:
+  1. scene 1 ("intro") > visual: there is no picture called "resister". Did you mean "resistor"? All names are in docs/STORYBOARD.md
+  2. scene 2 ("steps") > duration: 2 seconds is too short to read the text. Use at least 3.4, or cut words
+```
+
+## Example output
+
+| [led-resistor.json](examples/led-resistor.json), wide | [coffee.json](examples/coffee.json), vertical |
+| --- | --- |
+| ![Scenes from the LED video](docs/images/example-led-resistor.jpg) | ![Scenes from the coffee video](docs/images/example-coffee.jpg) |
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Opens the preview |
+| `npm run validate` | Checks the storyboards |
+| `npm run stills` | Saves two pictures of every scene to `out/stills` |
+| `npm run render -- out/name.mp4 --props=file.json` | Renders a video |
+| `npm run check` | Checks types, style rules and storyboards |
+
+## Folder structure
+
+```
+examples/          storyboards
+src/
+  storyboard/      the format, its checks and the main composition
+  scenes/          one file per scene type, plus shared pieces
+  theme/           colours, fonts, sizes, timings and sounds
+  components/      drawings: characters, sets, props, effects
+  Root.tsx         the list of compositions
+public/            music and sound effects
+scripts/           checks, stills, and the audio tools
+docs/              the storyboard format, the voiceover guide, pictures
+STYLE.md           the fixed style, in words
+AGENTS.md          steps for AI agents
+PROGRESS.md        what is done and what is next
+```
+
+## The full toolkit
+
+Storyboards use part of a larger set of drawings. You can also build videos by hand around a spoken script, with word-by-word captions: see [docs/GUIDE.md](docs/GUIDE.md), and the **Demo**, **DemoWide** and **Moments** compositions. That needs Python 3.10 or newer, `pip install -r requirements.txt` and `npm run audio`.
+
+| Asset | Where |
+| --- | --- |
+| 290 characters, sorted by role, plus endless variations of each | `src/components/Characters.ts` |
+| 26 poses, 12 expressions, 105 held items | `src/components/PuppetCharacter.tsx`, `HeldItems.tsx` |
+| Hair, hats, outfits, glasses and masks to mix and match | `src/components/Wardrobe.tsx` |
+| 56 animals and creatures | `src/components/AnimalsA.tsx`, `MoreAnimals.tsx` |
+| 53 buildings and landmarks | `src/components/Buildings.tsx`, `Landmarks.tsx`, `Pyramids.tsx` |
+| Trees, fire, water, hills and caves | `src/components/Nature.tsx` |
+| 28 sets: classroom, hospital, kitchen, living room, throne room, lab, museum, spaceship, city street, beach, farm, desert, office, courtroom, forest and more | `src/components/Sets.tsx`, `MoreSets.tsx` |
+| Skies, landscapes, castles, churches, animals, historical props | `src/components/Scenery.tsx` |
+| Over 140 everyday objects: furniture, food, tech, school, medicine, money, sport | `src/components/Everyday.tsx`, `Props.tsx` |
+| 26 historical props: thrones, treasure, stalls, building materials | `src/components/HistoryProps.tsx` |
+| 18 planets, rockets and other space art | `src/components/Space.tsx` |
+| 43 icons and comic marks | `src/components/Icons.tsx` |
+| 47 vehicles, boats and aircraft | `src/components/MoreVehicles.tsx`, `Boats.tsx`, `Vehicles.tsx` |
+| Cards, stamps, speech bubbles, counters | `src/components/KineticCard.tsx` |
+| Falling marbles, raining money and a trapdoor, with real physics | `src/components/Physics.tsx` |
+| Combo counter, a chart that bursts its frame, before-and-after wipe, walk through a doorway | `src/components/Moments.tsx` |
+| Rain, snow, embers, leaves, fireflies | `src/components/ParticleFX.tsx` |
+| Camera, titles and captions for vertical videos (Shorts) and wide ones (long-form) | `src/kit.tsx`, `src/wide.tsx` |
+| Over 100 sound effects | `public/sfx` |
+| Voiceover, music and subtitle scripts | `scripts` |
 
 <details>
-<summary>More pictures: history, fantasy, animals, buildings, vehicles, objects, icons and sets</summary>
+<summary>All the drawings: people, history, fantasy, animals, buildings, vehicles, objects, icons and sets</summary>
+
+![Modern characters](docs/images/characters.jpg)
 
 ![Historical characters](docs/images/characters-history.jpg)
 
@@ -27,55 +176,14 @@ Everything you need to make animated videos in code: talking cartoon characters,
 
 </details>
 
-## Get started
+The default voice for these videos comes from `edge-tts`, an unofficial client for Microsoft's online voices. Check that you have the rights to use it before you publish, or swap in another voice in `synth()` in `scripts/build_audio.py`.
 
-You need Node.js 18 or newer, plus Python 3.10 or newer for the audio scripts.
+## Author
 
-```
-npm ci
-pip install -r requirements.txt
-npm run audio
-npm run dev
-```
+[probat1](https://github.com/probat1)
 
-Open **Demo** (vertical) or **DemoWide** (1920x1080, for long-form videos) in the Studio to see a short example video, **Moments** for the physics and big reveals, and the **Gallery** folder to browse every asset with the name you use in code.
+## Licence
 
-`npm run audio` creates the demo's voiceover, which is not stored here. It needs an internet connection. Without it, the demo still plays with music and sound effects.
+The code and drawings in this repo use the [MIT licence](LICENSE). Fonts and the few pieces of outside work are listed with their licences in [CREDITS.md](CREDITS.md).
 
-## What's inside
-
-| Asset | Where |
-| --- | --- |
-| 291 characters, sorted by role, plus endless variations of each | `src/components/Characters.ts` |
-| 26 poses, 12 expressions, 105 held items | `src/components/PuppetCharacter.tsx`, `HeldItems.tsx` |
-| Hair, hats, outfits, glasses and masks to mix and match | `src/components/Wardrobe.tsx` |
-| 56 animals and creatures | `src/components/AnimalsA.tsx`, `MoreAnimals.tsx` |
-| 53 buildings and landmarks | `src/components/Buildings.tsx`, `Landmarks.tsx`, `Pyramids.tsx` |
-| Trees, fire, water, hills and caves | `src/components/Nature.tsx` |
-| 28 sets: classroom, hospital, kitchen, living room, throne room, lab, museum, spaceship, city street, beach, farm, desert, office, courtroom, forest and more | `src/components/Sets.tsx`, `MoreSets.tsx` |
-| Skies, landscapes, castles, churches, animals, historical props | `src/components/Scenery.tsx` |
-| Over 140 everyday objects: furniture, food, tech, school, medicine, money, sport | `src/components/Everyday.tsx`, `Props.tsx` |
-| 26 historical props: thrones, treasure, stalls, building materials | `src/components/HistoryProps.tsx` |
-| 18 planets, rockets and other space art | `src/components/Space.tsx` |
-| 43 icons and comic marks | `src/components/Icons.tsx` |
-| 47 vehicles, boats and aircraft | `src/components/MoreVehicles.tsx`, `Boats.tsx`, `Vehicles.tsx` |
-| Cards, stamps, speech bubbles, counters | `src/components/KineticCard.tsx` |
-| Falling marbles, raining money and a trapdoor, with real physics | `src/components/Physics.tsx` |
-| Combo counter, a chart that bursts its frame, before-and-after wipe, walk through a doorway | `src/components/Moments.tsx` |
-| Rain, snow, embers, leaves, fireflies | `src/components/ParticleFX.tsx` |
-| Camera, titles and captions for vertical videos (Shorts) and wide ones (long-form) | `src/kit.tsx`, `src/wide.tsx` |
-| Over 100 sound effects | `public/sfx` |
-| Voiceover, music and subtitle scripts | `scripts` |
-
-All artwork is drawn in code, except the combo counter's pixel art. All music and sound effects are generated by the scripts. Outside work and its licences are listed in [CREDITS.md](CREDITS.md).
-
-## Make your own video
-
-See [docs/GUIDE.md](docs/GUIDE.md). In short: write `scripts/script.json`, build the audio, then place characters and sets on the spoken words.
-
-If you use an AI coding assistant, ask it to read [AGENTS.md](AGENTS.md) first.
-
-## Before you publish a video
-
-- The default voice comes from `edge-tts`, an unofficial client for Microsoft's online voices. Check that you have the rights to use it, or swap in another voice in `synth()` in `scripts/build_audio.py`.
-- Remotion has its own [licence](https://www.remotion.dev/license), and some companies need a paid one.
+**Remotion has its own licence.** It is free for individuals and small teams, and some companies need a paid licence. Read the [Remotion licence terms](https://www.remotion.dev/license) before you use this at work.
