@@ -2,11 +2,11 @@
   "name": "remotion-animation-studio",
   "version": "1.0.0",
   "description": "Paste a storyboard, get a Remotion video in one fixed cartoon style. Also an instruction kit for AI agents.",
-  "author": "probat1 (https://github.com/probat1)",
+  "author": "jawakar01 (https://github.com/jawakar01)",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/probat1/remotion-animation-studio.git"
+    "url": "git+https://github.com/jawakar01/remotion-animation-studio.git"
   },
   "private": true,
   "scripts": {

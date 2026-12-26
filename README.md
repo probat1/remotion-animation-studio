@@ -1,6 +1,6 @@
 # Remotion Animation Studio
 
-[![check](https://github.com/probat1/remotion-animation-studio/actions/workflows/check.yml/badge.svg)](https://github.com/probat1/remotion-animation-studio/actions/workflows/check.yml)
+[![check](https://github.com/jawakar01/remotion-animation-studio/actions/workflows/check.yml/badge.svg)](https://github.com/jawakar01/remotion-animation-studio/actions/workflows/check.yml)
 
 Paste a storyboard, get an animated explainer video in one fixed cartoon style, made with code.
 
@@ -20,7 +20,7 @@ This video comes from one file, [examples/led-resistor.json](examples/led-resist
 You need [Node.js](https://nodejs.org) 18 or newer.
 
 ```
-git clone --depth 1 https://github.com/probat1/remotion-animation-studio.git
+git clone --depth 1 https://github.com/jawakar01/remotion-animation-studio.git
 cd remotion-animation-studio
 npm ci
 npm run dev
@@ -55,7 +55,7 @@ The script finds each scene and word in the recording by its pauses, so any voic
 Give the agent this message with your storyboard under it. Rough notes are fine.
 
 ```
-Use this repo: https://github.com/probat1/remotion-animation-studio
+Use this repo: https://github.com/jawakar01/remotion-animation-studio
 Clone it, read AGENTS.md and follow its steps exactly.
 Turn the storyboard below into a video in the repo's fixed style.
 Format: wide (or vertical).
@@ -204,7 +204,7 @@ The Microsoft voices, which hand-made videos use by default, come from `edge-tts
 
 ## Author
 
-[probat1](https://github.com/probat1)
+[jawakar01](https://github.com/jawakar01)
 
 ## Licence
 
