@@ -44,7 +44,7 @@ n = int(0.35 * SR)
 noise = rng.standard_normal(n)
 hp = noise - lp(noise, 0.25)
 clap = hp * env(n, 0.001, 0.035)
-clap[int(0.012 * SR):] += hp[: n - int(0.012 * SR)] * env(n - int(0.012 * SR), 0.001, 0.05) * 0.8
+clap[int(0.012 * SR) :] += hp[: n - int(0.012 * SR)] * env(n - int(0.012 * SR), 0.001, 0.05) * 0.8
 save("clap", clap)
 
 # bird chirp echo: descending sweep with flutter, three repeats fading
@@ -85,7 +85,11 @@ w = rng.standard_normal(n)
 rain = lp(w, 0.35) - lp(w, 0.05)
 for _ in range(900):
     p = rng.integers(0, n - 400)
-    rain[p : p + 400] += rng.uniform(0.3, 1.0) * np.sin(2 * np.pi * rng.uniform(2000, 5000) * np.arange(400) / SR) * np.exp(-np.arange(400) / 60)
+    rain[p : p + 400] += (
+        rng.uniform(0.3, 1.0)
+        * np.sin(2 * np.pi * rng.uniform(2000, 5000) * np.arange(400) / SR)
+        * np.exp(-np.arange(400) / 60)
+    )
 fade = int(0.05 * SR)
 rain[:fade] *= np.linspace(0, 1, fade)
 rain[-fade:] *= np.linspace(1, 0, fade)

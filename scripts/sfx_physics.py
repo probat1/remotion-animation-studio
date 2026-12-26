@@ -40,7 +40,9 @@ def glass(i):
 def paper(i):
     t = np.arange(int(0.16 * SR)) / SR
     noise = rng.standard_normal(len(t))
-    return band(noise, 90 + i % 5 * 12, 700) * np.exp(-t / 0.03) + 0.35 * band(noise, 1500, 6000) * np.exp(-t / 0.018)
+    return band(noise, 90 + i % 5 * 12, 700) * np.exp(-t / 0.03) + 0.35 * band(
+        noise, 1500, 6000
+    ) * np.exp(-t / 0.018)
 
 
 def fall(hits, one):
@@ -48,7 +50,7 @@ def fall(hits, one):
     for frame, force, i in hits:
         x = one(i)
         k = int(frame / 60 * SR)
-        out[k:k + len(x)] += x[: len(out) - k] * min(1, force / 9) ** 1.3
+        out[k : k + len(x)] += x[: len(out) - k] * min(1, force / 9) ** 1.3
     return out
 
 
@@ -59,8 +61,11 @@ save("fall_money", fall(falls["money"]["hits"], paper))
 save("fall_trapdoor", fall(falls["trapdoor"]["hits"], paper))
 
 chime = np.zeros(int(0.5 * SR))
-for at, x, v in ((0, ring(0.12, [(660, 1, 0.05), (1320, 0.4, 0.03)]), 0.8), (0.07, ring(0.4, [(990, 1, 0.12), (1980, 0.4, 0.06)]), 1)):
+for at, x, v in (
+    (0, ring(0.12, [(660, 1, 0.05), (1320, 0.4, 0.03)]), 0.8),
+    (0.07, ring(0.4, [(990, 1, 0.12), (1980, 0.4, 0.06)]), 1),
+):
     k = int(at * SR)
-    chime[k:k + len(x)] += x * v
+    chime[k : k + len(x)] += x * v
 save("combo_hit", chime, 0.7)
 print("Wrote fall_marbles, fall_money, fall_trapdoor and combo_hit")

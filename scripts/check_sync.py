@@ -51,12 +51,14 @@ for f in files:
         if owner not in scenes:
             errors.append(f"{os.path.basename(f)}: unknown scene {owner}")
         elif not has_phrase(owner, phrase, nth, single=(fn == "wf")):
-            errors.append(f"{os.path.basename(f)}: {fn}(\"{phrase}\"{', ' + str(nth) if nth > 1 else ''}) not in {owner}")
+            errors.append(
+                f"{os.path.basename(f)}: {fn}(\"{phrase}\"{', ' + str(nth) if nth > 1 else ''}) not in {owner}"
+            )
     for m in gcall.finditer(src):
         checked += 1
         sid, w, nth = m.group(1), m.group(2), int(m.group(3) or 1)
         if sid not in scenes or not has_phrase(sid, w, nth, single=True):
-            errors.append(f"{os.path.basename(f)}: g(\"{sid}\", \"{w}\") not found")
+            errors.append(f'{os.path.basename(f)}: g("{sid}", "{w}") not found')
 
 total = sum(s["durationFrames"] for s in tm["scenes"])
 if total != tm["total_frames"]:
@@ -70,7 +72,9 @@ if os.path.exists(voice_path):
         vo = w.getnframes() / w.getframerate()
 else:
     vo = tm["total_frames"] / tm.get("fps", 60)
-    print("note: public/voiceover.wav is missing; run `npm run audio` to check against the real voice")
+    print(
+        "note: public/voiceover.wav is missing; run `npm run audio` to check against the real voice"
+    )
 if not (last <= vo):
     errors.append(f"last word {last:.3f}s beyond voiceover {vo:.3f}s")
 caps = open(os.path.join(ROOT, "src", "captions.ts"), encoding="utf-8").read()
@@ -81,7 +85,9 @@ if "\u2014" in caps:
     errors.append("captions contain an em dash")
 
 print(f"checked {checked} timing lookups across {len(files)} files")
-print(f"voiceover {vo:.3f}s · last word ends {last:.3f}s · final caption ends {ends[-1] if ends else 0:.3f}s · frames {tm['total_frames']} = sum of scenes {total}")
+print(
+    f"voiceover {vo:.3f}s · last word ends {last:.3f}s · final caption ends {ends[-1] if ends else 0:.3f}s · frames {tm['total_frames']} = sum of scenes {total}"
+)
 if errors:
     print("SYNC ERRORS:")
     for e in errors:

@@ -31,9 +31,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PUBLIC = os.path.join(ROOT, "public")
 SFX = os.path.join(PUBLIC, "sfx")
 CACHE = os.path.join(ROOT, "scripts", "cache")
+
+
 def _find_ffmpeg() -> str:
     """Remotion's bundled ffmpeg for this platform, else one on PATH."""
     import glob, shutil
+
     hits = glob.glob(os.path.join(ROOT, "node_modules", "@remotion", "compositor-*", "ffmpeg*"))
     hits = [h for h in hits if os.path.basename(h) in ("ffmpeg", "ffmpeg.exe")]
     found = hits[0] if hits else shutil.which("ffmpeg")
@@ -60,7 +63,14 @@ def exp_env(n: int, tau: float) -> np.ndarray:
 def adsr(n: int, a=0.005, d=0.1, s=0.6, r=0.2) -> np.ndarray:
     a_n, d_n, r_n = int(a * SR), int(d * SR), int(r * SR)
     s_n = max(0, n - a_n - d_n - r_n)
-    e = np.concatenate([np.linspace(0, 1, a_n, endpoint=False), np.linspace(1, s, d_n, endpoint=False), np.full(s_n, s), np.linspace(s, 0, r_n)])
+    e = np.concatenate(
+        [
+            np.linspace(0, 1, a_n, endpoint=False),
+            np.linspace(1, s, d_n, endpoint=False),
+            np.full(s_n, s),
+            np.linspace(s, 0, r_n),
+        ]
+    )
     return np.pad(e, (0, max(0, n - len(e))))[:n]
 
 
@@ -146,14 +156,14 @@ def place(buf, x, at):
 def reverb_ir(d=2.6, damp=3200, decay=0.55):
     n = int(d * SR)
     ir = lowpass(noise(n), damp) * np.exp(-np.arange(n) / SR / decay)
-    ir[:int(0.012 * SR)] *= np.linspace(0, 1, int(0.012 * SR))
+    ir[: int(0.012 * SR)] *= np.linspace(0, 1, int(0.012 * SR))
     return ir / np.sqrt(np.sum(ir**2))
 
 
 def convolve(x, ir):
     n = len(x) + len(ir) - 1
     N = 1 << (n - 1).bit_length()
-    return np.fft.irfft(np.fft.rfft(x, N) * np.fft.rfft(ir, N), N)[:len(x)]
+    return np.fft.irfft(np.fft.rfft(x, N) * np.fft.rfft(ir, N), N)[: len(x)]
 
 
 # ============================================================================ SFX
@@ -168,13 +178,26 @@ def build_sfx() -> None:
     for k in range(70):
         at = 0.15 + RNG.random() ** 1.6 * 2.6
         m = int(0.03 * SR)
-        place(deb, bandpass(noise(m), 1500, 7000) * np.exp(-np.arange(m) / SR / 0.008) * (0.5 * np.exp(-at)), at)
+        place(
+            deb,
+            bandpass(noise(m), 1500, 7000)
+            * np.exp(-np.arange(m) / SR / 0.008)
+            * (0.5 * np.exp(-at)),
+            at,
+        )
     sfx("explosion", boom + body + crack + deb * 1.4, 0.92, 0.6)
 
     # cannon / mortar launch: sharp crack + chesty thump
     n = int(1.6 * SR)
     t = np.arange(n) / SR
-    sfx("cannon_boom", sweep(140, 36, 1.6) * np.exp(-t / 0.3) + lowpass(noise(n), 1400) * np.exp(-t / 0.18) + highpass(noise(n), 3000) * np.exp(-t / 0.025), 0.9, 0.5)
+    sfx(
+        "cannon_boom",
+        sweep(140, 36, 1.6) * np.exp(-t / 0.3)
+        + lowpass(noise(n), 1400) * np.exp(-t / 0.18)
+        + highpass(noise(n), 3000) * np.exp(-t / 0.025),
+        0.9,
+        0.5,
+    )
 
     # incoming shell whistle (descending)
     d = 1.4
@@ -186,29 +209,67 @@ def build_sfx() -> None:
     # stone crack / rubble / rumble
     n = int(0.9 * SR)
     t = np.arange(n) / SR
-    sfx("stone_crack", highpass(noise(n), 1200) * np.exp(-t / 0.03) + lowpass(noise(n), 600) * np.exp(-t / 0.18) * 0.8 + sweep(220, 60, 0.9) * np.exp(-t / 0.12) * 0.5, 0.88)
+    sfx(
+        "stone_crack",
+        highpass(noise(n), 1200) * np.exp(-t / 0.03)
+        + lowpass(noise(n), 600) * np.exp(-t / 0.18) * 0.8
+        + sweep(220, 60, 0.9) * np.exp(-t / 0.12) * 0.5,
+        0.88,
+    )
     n = int(2.4 * SR)
     rub = np.zeros(n)
     for k in range(90):
         at = RNG.random() ** 1.3 * 2.0
         m = int(RNG.uniform(0.02, 0.09) * SR)
         f0 = RNG.uniform(300, 2400)
-        place(rub, bandpass(noise(m), f0, f0 * 3) * np.exp(-np.arange(m) / SR / 0.02) * RNG.uniform(0.3, 1) * (1 - at / 2.3), at)
+        place(
+            rub,
+            bandpass(noise(m), f0, f0 * 3)
+            * np.exp(-np.arange(m) / SR / 0.02)
+            * RNG.uniform(0.3, 1)
+            * (1 - at / 2.3),
+            at,
+        )
     sfx("rubble", rub + lowpass(noise(n), 300) * np.exp(-np.arange(n) / SR / 0.8) * 0.5, 0.85, 0.5)
     n = int(3.0 * SR)
     t = np.arange(n) / SR
-    sfx("rumble", lowpass(noise(n), 120) * np.sin(np.pi * t / 3.0) ** 0.6 * (1 + 0.3 * np.sin(2 * np.pi * 7 * t)), 0.85, 0.6)
+    sfx(
+        "rumble",
+        lowpass(noise(n), 120)
+        * np.sin(np.pi * t / 3.0) ** 0.6
+        * (1 + 0.3 * np.sin(2 * np.pi * 7 * t)),
+        0.85,
+        0.6,
+    )
 
     # chisel tink, hammer on stone
     n = int(0.5 * SR)
     t = np.arange(n) / SR
-    sfx("chisel", sum(np.sin(2 * np.pi * f * t) * np.exp(-t / (0.06 / (i + 1))) for i, f in enumerate([2650, 4120, 5900])) + highpass(noise(n), 3000) * np.exp(-t / 0.01), 0.75)
-    sfx("hammer_stone", lowpass(noise(n), 1800) * np.exp(-t / 0.04) + sweep(300, 120, 0.5) * np.exp(-t / 0.05) * 0.6, 0.8)
+    sfx(
+        "chisel",
+        sum(
+            np.sin(2 * np.pi * f * t) * np.exp(-t / (0.06 / (i + 1)))
+            for i, f in enumerate([2650, 4120, 5900])
+        )
+        + highpass(noise(n), 3000) * np.exp(-t / 0.01),
+        0.75,
+    )
+    sfx(
+        "hammer_stone",
+        lowpass(noise(n), 1800) * np.exp(-t / 0.04)
+        + sweep(300, 120, 0.5) * np.exp(-t / 0.05) * 0.6,
+        0.8,
+    )
 
     # rope creak + snap
     n = int(0.9 * SR)
     t = np.arange(n) / SR
-    creak = np.sin(2 * np.pi * (180 + 40 * np.sin(2 * np.pi * 3 * t)) * t) * (np.sin(2 * np.pi * 23 * t) > 0.2) * np.minimum(1, t / 0.1) * (t < 0.6)
+    creak = (
+        np.sin(2 * np.pi * (180 + 40 * np.sin(2 * np.pi * 3 * t)) * t)
+        * (np.sin(2 * np.pi * 23 * t) > 0.2)
+        * np.minimum(1, t / 0.1)
+        * (t < 0.6)
+    )
     snap = highpass(noise(n), 1800) * np.exp(-np.maximum(0, t - 0.6) / 0.02) * (t >= 0.6)
     sfx("rope_snap", bandpass(creak, 150, 3000) * 0.5 + snap * 1.3, 0.85)
 
@@ -217,7 +278,12 @@ def build_sfx() -> None:
     n = int(d * SR)
     t = np.arange(n) / SR
     stroke = np.abs(np.sin(np.pi * 1.6 * t)) ** 0.7
-    sfx("stone_saw", bandpass(noise(n), 1800, 6500) * stroke * (1 + 0.5 * np.sin(2 * np.pi * 90 * t)), 0.6, 0.3)
+    sfx(
+        "stone_saw",
+        bandpass(noise(n), 1800, 6500) * stroke * (1 + 0.5 * np.sin(2 * np.pi * 90 * t)),
+        0.6,
+        0.3,
+    )
 
     # splash + bubbles (ship sinking)
     n = int(2.2 * SR)
@@ -229,7 +295,9 @@ def build_sfx() -> None:
         m = int(0.05 * SR)
         f0 = RNG.uniform(300, 900)
         bub_t = np.arange(m) / SR
-        place(bub, np.sin(2 * np.pi * (f0 + 4000 * bub_t) * bub_t) * np.exp(-bub_t / 0.015) * 0.4, at)
+        place(
+            bub, np.sin(2 * np.pi * (f0 + 4000 * bub_t) * bub_t) * np.exp(-bub_t / 0.015) * 0.4, at
+        )
     sfx("splash", spl + bub, 0.8, 0.5)
 
     # choir "ah" (formant pad) and holy shimmer
@@ -241,14 +309,22 @@ def build_sfx() -> None:
         for det in (-0.08, 0.0, 0.09):
             ff = f * 2 ** (det / 12)
             voices += 2 * ((ff * t + RNG.random()) % 1) - 1
-    ah = bandpass(voices, 600, 1300) + 0.6 * bandpass(voices, 2300, 3200) + 0.4 * lowpass(voices, 500)
+    ah = (
+        bandpass(voices, 600, 1300)
+        + 0.6 * bandpass(voices, 2300, 3200)
+        + 0.4 * lowpass(voices, 500)
+    )
     sfx("choir_ah", ah * adsr(n, 0.5, 0.4, 0.85, 1.2), 0.7, 0.8)
 
     # gong
     d = 4.0
     n = int(d * SR)
     t = np.arange(n) / SR
-    g = sum(np.sin(2 * np.pi * f * t + 2 * np.sin(2 * np.pi * f * 1.41 * t) * np.exp(-t)) * np.exp(-t / (2.2 / (i + 1))) for i, f in enumerate([92, 147, 211, 311, 433]))
+    g = sum(
+        np.sin(2 * np.pi * f * t + 2 * np.sin(2 * np.pi * f * 1.41 * t) * np.exp(-t))
+        * np.exp(-t / (2.2 / (i + 1)))
+        for i, f in enumerate([92, 147, 211, 311, 433])
+    )
     sfx("gong", g + lowpass(noise(n), 2000) * np.exp(-t / 0.05) * 0.6, 0.8, 0.6)
 
     # coin jingle / gold clink
@@ -259,14 +335,22 @@ def build_sfx() -> None:
         m = int(0.25 * SR)
         tt = np.arange(m) / SR
         f0 = RNG.uniform(3200, 6800)
-        place(jing, (np.sin(2 * np.pi * f0 * tt) + 0.5 * np.sin(2 * np.pi * f0 * 1.52 * tt)) * np.exp(-tt / 0.05), at)
+        place(
+            jing,
+            (np.sin(2 * np.pi * f0 * tt) + 0.5 * np.sin(2 * np.pi * f0 * 1.52 * tt))
+            * np.exp(-tt / 0.05),
+            at,
+        )
     sfx("coins", jing, 0.65, 0.6)
 
     # crowd roar (arena)
     d = 3.5
     n = int(d * SR)
     t = np.arange(n) / SR
-    roar = sum(bandpass(noise(n), lo, hi) * (0.6 + 0.4 * np.sin(2 * np.pi * r * t + p)) for lo, hi, r, p in [(300, 900, 0.7, 0), (500, 1500, 1.3, 1), (800, 2600, 0.9, 2)])
+    roar = sum(
+        bandpass(noise(n), lo, hi) * (0.6 + 0.4 * np.sin(2 * np.pi * r * t + p))
+        for lo, hi, r, p in [(300, 900, 0.7, 0), (500, 1500, 1.3, 1), (800, 2600, 0.9, 2)]
+    )
     sfx("crowd_roar", roar * np.sin(np.pi * t / d) ** 0.4, 0.7, 0.8)
 
     # fire crackle bed
@@ -276,7 +360,11 @@ def build_sfx() -> None:
     fire = lowpass(noise(n), 500) * 0.4
     for k in range(260):
         m = int(0.012 * SR)
-        place(fire, highpass(noise(m), 1500) * np.exp(-np.arange(m) / SR / 0.003) * RNG.uniform(0.2, 1.2), RNG.random() * (d - 0.02))
+        place(
+            fire,
+            highpass(noise(m), 1500) * np.exp(-np.arange(m) / SR / 0.003) * RNG.uniform(0.2, 1.2),
+            RNG.random() * (d - 0.02),
+        )
     sfx("fire", fire, 0.6, 0.6)
 
     # war horn
@@ -284,8 +372,13 @@ def build_sfx() -> None:
     n = int(d * SR)
     t = np.arange(n) / SR
     f = 110 * (1 + 0.03 * np.minimum(1, t / 0.4))
-    horn = (2 * ((np.cumsum(f) / SR) % 1) - 1)
-    sfx("war_horn", lowpass(horn, 900) * adsr(n, 0.25, 0.3, 0.8, 0.8) * (1 + 0.04 * np.sin(2 * np.pi * 5 * t)), 0.75, 0.6)
+    horn = 2 * ((np.cumsum(f) / SR) % 1) - 1
+    sfx(
+        "war_horn",
+        lowpass(horn, 900) * adsr(n, 0.25, 0.3, 0.8, 0.8) * (1 + 0.04 * np.sin(2 * np.pi * 5 * t)),
+        0.75,
+        0.6,
+    )
 
     # jungle birds / insects bed
     d = 5.0
@@ -296,25 +389,47 @@ def build_sfx() -> None:
         m = int(0.35 * SR)
         tt = np.arange(m) / SR
         f0 = RNG.uniform(1800, 3800)
-        place(jb, np.sin(2 * np.pi * (f0 + 900 * np.sin(2 * np.pi * 11 * tt)) * tt) * np.sin(np.pi * tt / tt[-1]) * 0.35, at)
+        place(
+            jb,
+            np.sin(2 * np.pi * (f0 + 900 * np.sin(2 * np.pi * 11 * tt)) * tt)
+            * np.sin(np.pi * tt / tt[-1])
+            * 0.35,
+            at,
+        )
     sfx("jungle", jb, 0.55, 0.8)
 
     # deep sacred drum hit and a magic sparkle
     n = int(1.2 * SR)
     t = np.arange(n) / SR
-    sfx("taiko", sweep(110, 48, 1.2) * np.exp(-t / 0.3) + lowpass(noise(n), 700) * np.exp(-t / 0.04) * 0.5, 0.9)
+    sfx(
+        "taiko",
+        sweep(110, 48, 1.2) * np.exp(-t / 0.3) + lowpass(noise(n), 700) * np.exp(-t / 0.04) * 0.5,
+        0.9,
+    )
     n = int(1.5 * SR)
     sp = np.zeros(n)
     for k in range(24):
         m = int(0.4 * SR)
         tt = np.arange(m) / SR
-        place(sp, np.sin(2 * np.pi * RNG.uniform(2500, 7000) * tt) * np.exp(-tt / 0.08) * 0.5, k * 0.04 + RNG.random() * 0.02)
+        place(
+            sp,
+            np.sin(2 * np.pi * RNG.uniform(2500, 7000) * tt) * np.exp(-tt / 0.08) * 0.5,
+            k * 0.04 + RNG.random() * 0.02,
+        )
     sfx("sparkle", sp, 0.55, 0.8)
     # bell toll (church)
     d = 3.5
     n = int(d * SR)
     t = np.arange(n) / SR
-    sfx("bell_toll", sum(a * np.sin(2 * np.pi * 196 * h * t) * np.exp(-t / (2.4 / h)) for h, a in [(0.5, 0.6), (1, 1), (1.19, 0.6), (1.5, 0.4), (2, 0.5), (2.67, 0.25)]), 0.75, 0.5)
+    sfx(
+        "bell_toll",
+        sum(
+            a * np.sin(2 * np.pi * 196 * h * t) * np.exp(-t / (2.4 / h))
+            for h, a in [(0.5, 0.6), (1, 1), (1.19, 0.6), (1.5, 0.4), (2, 0.5), (2.67, 0.25)]
+        ),
+        0.75,
+        0.5,
+    )
     print("sfx written")
 
 
@@ -326,7 +441,10 @@ def midi(m):
 def harp(f, d, vel=1.0, bright=1.0):
     n = int(d * SR)
     t = np.arange(n) / SR
-    x = sum(np.sin(2 * np.pi * f * h * t + h) * np.exp(-t * (1.6 + h * 1.4 / bright)) / h**0.9 for h in range(1, 7))
+    x = sum(
+        np.sin(2 * np.pi * f * h * t + h) * np.exp(-t * (1.6 + h * 1.4 / bright)) / h**0.9
+        for h in range(1, 7)
+    )
     a = int(0.003 * SR)
     x[:a] *= np.linspace(0, 1, a)
     return x * vel
@@ -335,20 +453,31 @@ def harp(f, d, vel=1.0, bright=1.0):
 def oud(f, d, vel=1.0):
     n = int(d * SR)
     t = np.arange(n) / SR
-    x = sum(np.sin(2 * np.pi * f * h * t * (1 + 0.0015 * h)) * np.exp(-t * (3 + h * 2.2)) / h**0.7 for h in range(1, 9))
+    x = sum(
+        np.sin(2 * np.pi * f * h * t * (1 + 0.0015 * h)) * np.exp(-t * (3 + h * 2.2)) / h**0.7
+        for h in range(1, 9)
+    )
     return lowpass(x, 3200) * vel
 
 
 def marimba(f, d, vel=1.0):
     n = int(d * SR)
     t = np.arange(n) / SR
-    return (np.sin(2 * np.pi * f * t) * np.exp(-t * 4.5) + 0.4 * np.sin(2 * np.pi * f * 3.99 * t) * np.exp(-t * 14) + 0.15 * np.sin(2 * np.pi * f * 9.9 * t) * np.exp(-t * 30)) * vel
+    return (
+        np.sin(2 * np.pi * f * t) * np.exp(-t * 4.5)
+        + 0.4 * np.sin(2 * np.pi * f * 3.99 * t) * np.exp(-t * 14)
+        + 0.15 * np.sin(2 * np.pi * f * 9.9 * t) * np.exp(-t * 30)
+    ) * vel
 
 
 def santur(f, d, vel=1.0):
     n = int(d * SR)
     t = np.arange(n) / SR
-    x = sum(np.sin(2 * np.pi * f * (1 + dt) * h * t) * np.exp(-t * (2.2 + h * 1.1)) / h for h in range(1, 6) for dt in (0, 0.003))
+    x = sum(
+        np.sin(2 * np.pi * f * (1 + dt) * h * t) * np.exp(-t * (2.2 + h * 1.1)) / h
+        for h in range(1, 6)
+        for dt in (0, 0.003)
+    )
     return x * vel * 0.6
 
 
@@ -357,7 +486,12 @@ def flute(f, d, vel=1.0):
     t = np.arange(n) / SR
     vib = 1 + 0.006 * np.sin(2 * np.pi * 5.2 * t) * np.minimum(1, t / 0.3)
     ph = 2 * np.pi * np.cumsum(f * vib) / SR
-    x = np.sin(ph) + 0.18 * np.sin(2 * ph) + 0.06 * np.sin(3 * ph) + 0.05 * bandpass(noise(n), f, f * 3)
+    x = (
+        np.sin(ph)
+        + 0.18 * np.sin(2 * ph)
+        + 0.06 * np.sin(3 * ph)
+        + 0.05 * bandpass(noise(n), f, f * 3)
+    )
     return x * adsr(n, 0.06, 0.1, 0.85, min(0.25, d * 0.4)) * vel
 
 
@@ -377,7 +511,9 @@ def pad(fs, d, vel=1.0, fc=1100):
         for det in (-0.1, 0.0, 0.11):
             ff = f * 2 ** (det / 12)
             x += (2 * ((ff * t + RNG.random()) % 1) - 1) * 0.33
-    return lowpass(x, fc) * adsr(n, min(1.2, d * 0.3), 0.5, 0.85, min(1.4, d * 0.35)) * vel / len(fs)
+    return (
+        lowpass(x, fc) * adsr(n, min(1.2, d * 0.3), 0.5, 0.85, min(1.4, d * 0.35)) * vel / len(fs)
+    )
 
 
 def drone(f, d, vel=1.0):
@@ -392,15 +528,22 @@ def frame_drum(vel=1.0, low=True):
     n = int(d * SR)
     t = np.arange(n) / SR
     if low:
-        return (sweep(150, 70, d) * np.exp(-t / 0.15) + 0.3 * lowpass(noise(n), 900) * np.exp(-t / 0.03)) * vel
-    return (bandpass(noise(n), 900, 5000) * np.exp(-t / 0.04) + 0.3 * np.sin(2 * np.pi * 330 * t) * np.exp(-t / 0.04)) * vel
+        return (
+            sweep(150, 70, d) * np.exp(-t / 0.15) + 0.3 * lowpass(noise(n), 900) * np.exp(-t / 0.03)
+        ) * vel
+    return (
+        bandpass(noise(n), 900, 5000) * np.exp(-t / 0.04)
+        + 0.3 * np.sin(2 * np.pi * 330 * t) * np.exp(-t / 0.04)
+    ) * vel
 
 
 def war_tom(vel=1.0, f=62):
     d = 0.9
     n = int(d * SR)
     t = np.arange(n) / SR
-    return (sweep(f * 1.8, f, d) * np.exp(-t / 0.28) + 0.25 * lowpass(noise(n), 500) * np.exp(-t / 0.05)) * vel
+    return (
+        sweep(f * 1.8, f, d) * np.exp(-t / 0.28) + 0.25 * lowpass(noise(n), 500) * np.exp(-t / 0.05)
+    ) * vel
 
 
 def shaker(vel=1.0):
@@ -472,7 +615,11 @@ def render_section(dur, act, style):
         bf = midi(deg(ch) - 24)
         bass_d = bar if act != 3 else beat
         for k in range(1 if act != 3 else 4):
-            bn = np.sin(2 * np.pi * bf * t_axis(bass_d)) * adsr(int(bass_d * SR), 0.01, 0.2, 0.7, 0.15) * (0.55 if act != 2 else 0.35)
+            bn = (
+                np.sin(2 * np.pi * bf * t_axis(bass_d))
+                * adsr(int(bass_d * SR), 0.01, 0.2, 0.7, 0.15)
+                * (0.55 if act != 2 else 0.35)
+            )
             place(L, bn, t0 + k * beat)
             place(R, bn, t0 + k * beat)
         # lead patterns
@@ -546,7 +693,9 @@ def build_music() -> None:
         st = sc["startFrame"] / 60
         if not acts or acts[-1][0] != sc["act"]:
             acts.append([sc["act"], st])
-    bounds = [(a, st, acts[i + 1][1] if i + 1 < len(acts) else total) for i, (a, st) in enumerate(acts)]
+    bounds = [
+        (a, st, acts[i + 1][1] if i + 1 < len(acts) else total) for i, (a, st) in enumerate(acts)
+    ]
     music = np.zeros((int(total * SR), 2))
     xf = 1.6
     for a, st, en in bounds:
@@ -560,15 +709,41 @@ def build_music() -> None:
         j = min(len(music), i + n)
         music[i:j] += seg[: j - i]
     ir = reverb_ir()
-    wet = np.stack([convolve(music[:, 0], ir), convolve(music[:, 1], ir[::-1].copy()[::-1])], axis=1)
+    wet = np.stack(
+        [convolve(music[:, 0], ir), convolve(music[:, 1], ir[::-1].copy()[::-1])], axis=1
+    )
     music = music * 0.78 + wet * 0.42
     fo = int(2.0 * SR)
     music[-fo:] *= np.linspace(1, 0, fo)[:, None]
     music = music / (np.max(np.abs(music)) + 1e-9) * 0.89
     wav = os.path.join(CACHE, "music.wav")
     write(wav, music)
-    subprocess.run([FFMPEG, "-v", "error", "-y", "-i", wav, "-ar", "48000", "-c:a", "libmp3lame", "-b:a", "320k", os.path.join(PUBLIC, "music.mp3")], check=True)
-    print("music.mp3", round(total, 2), "s, style", style, "acts", [(a, round(s, 1), round(e, 1)) for a, s, e in bounds])
+    subprocess.run(
+        [
+            FFMPEG,
+            "-v",
+            "error",
+            "-y",
+            "-i",
+            wav,
+            "-ar",
+            "48000",
+            "-c:a",
+            "libmp3lame",
+            "-b:a",
+            "320k",
+            os.path.join(PUBLIC, "music.mp3"),
+        ],
+        check=True,
+    )
+    print(
+        "music.mp3",
+        round(total, 2),
+        "s, style",
+        style,
+        "acts",
+        [(a, round(s, 1), round(e, 1)) for a, s, e in bounds],
+    )
 
 
 if __name__ == "__main__":
