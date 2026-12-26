@@ -35,9 +35,12 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CACHE = os.path.join(ROOT, "scripts", "cache")
 PUBLIC = os.path.join(ROOT, "public")
 SRC = os.path.join(ROOT, "src")
+
+
 def _find_ffmpeg() -> str:
     """Remotion's bundled ffmpeg for this platform, else one on PATH."""
     import glob, shutil
+
     hits = glob.glob(os.path.join(ROOT, "node_modules", "@remotion", "compositor-*", "ffmpeg*"))
     hits = [h for h in hits if os.path.basename(h) in ("ffmpeg", "ffmpeg.exe")]
     found = hits[0] if hits else shutil.which("ffmpeg")
@@ -71,14 +74,37 @@ async def synth(text: str, voice: str, rate: str, mp3_path: str, json_path: str)
             if chunk["type"] == "audio":
                 f.write(chunk["data"])
             elif chunk["type"] == "WordBoundary":
-                bounds.append({"s": chunk["offset"] / 1e7, "e": (chunk["offset"] + chunk["duration"]) / 1e7, "t": chunk["text"]})
+                bounds.append(
+                    {
+                        "s": chunk["offset"] / 1e7,
+                        "e": (chunk["offset"] + chunk["duration"]) / 1e7,
+                        "t": chunk["text"],
+                    }
+                )
     with open(json_path, "w", encoding="utf-8") as f:
         json.dump(bounds, f)
 
 
 def decode(path: str) -> np.ndarray:
     tmp = path + ".48k.wav"
-    subprocess.run([FFMPEG, "-v", "error", "-y", "-i", path, "-ac", "1", "-ar", str(SR), "-c:a", "pcm_s16le", tmp], check=True)
+    subprocess.run(
+        [
+            FFMPEG,
+            "-v",
+            "error",
+            "-y",
+            "-i",
+            path,
+            "-ac",
+            "1",
+            "-ar",
+            str(SR),
+            "-c:a",
+            "pcm_s16le",
+            tmp,
+        ],
+        check=True,
+    )
     with wave.open(tmp, "rb") as w:
         pcm = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2")
     os.remove(tmp)
@@ -92,7 +118,9 @@ def find_trim(x: np.ndarray) -> tuple[int, int]:
     loud = np.where(20 * np.log10(rms) > -48)[0]
     if len(loud) == 0:
         return 0, len(x)
-    return max(0, loud[0] * win - int(0.07 * SR)), min(len(x), (loud[-1] + 1) * win + int(0.16 * SR))
+    return max(0, loud[0] * win - int(0.07 * SR)), min(
+        len(x), (loud[-1] + 1) * win + int(0.16 * SR)
+    )
 
 
 # ----------------------------------------------------------------------------- alignment
@@ -160,7 +188,14 @@ def build_cues(words: list[dict]) -> list[dict]:
 
     def flush():
         if cur:
-            cues.append({"startSec": round(cur[0]["s"], 3), "endSec": round(cur[-1]["e"], 3), "text": " ".join(w["w"] for w in cur), "words": [dict(w) for w in cur]})
+            cues.append(
+                {
+                    "startSec": round(cur[0]["s"], 3),
+                    "endSec": round(cur[-1]["e"], 3),
+                    "text": " ".join(w["w"] for w in cur),
+                    "words": [dict(w) for w in cur],
+                }
+            )
             cur.clear()
 
     for i, w in enumerate(words):
@@ -169,7 +204,13 @@ def build_cues(words: list[dict]) -> list[dict]:
         nxt = words[i + 1] if i + 1 < len(words) else None
         gap = (nxt["s"] - w["e"]) if nxt else 9
         nxt_len = len(nxt["w"]) + 1 if nxt else 0
-        if w["w"][-1] in ".?!" or gap > 0.4 or len(cur) >= CUE_WORDS or chars + nxt_len > CUE_CHARS or (w["w"][-1] in ",;:" and len(cur) >= 2):
+        if (
+            w["w"][-1] in ".?!"
+            or gap > 0.4
+            or len(cur) >= CUE_WORDS
+            or chars + nxt_len > CUE_CHARS
+            or (w["w"][-1] in ",;:" and len(cur) >= 2)
+        ):
             flush()
     flush()
     for i, c in enumerate(cues):
@@ -187,7 +228,10 @@ def sentences_of(words: list[dict]) -> list[dict]:
             cur = []
     if cur:
         out.append(cur)
-    return [{"text": " ".join(x["w"] for x in s), "startSec": s[0]["s"], "endSec": s[-1]["e"]} for s in out]
+    return [
+        {"text": " ".join(x["w"] for x in s), "startSec": s[0]["s"], "endSec": s[-1]["e"]}
+        for s in out
+    ]
 
 
 def write_wav(path: str, x: np.ndarray) -> None:
@@ -242,10 +286,19 @@ def main() -> None:
             t += int(gap * SR) / SR
         start = t
         for w in c["words"]:
-            all_words.append({"s": round(w["s"] + start, 3), "e": round(w["e"] + start, 3), "w": w["w"]})
+            all_words.append(
+                {"s": round(w["s"] + start, 3), "e": round(w["e"] + start, 3), "w": w["w"]}
+            )
         parts.append(c["audio"])
         t += len(c["audio"]) / SR
-        scenes_out.append({"sc": c["scene"], "audioStart": start, "audioEnd": t, "words": all_words[-len(c["words"]):]})
+        scenes_out.append(
+            {
+                "sc": c["scene"],
+                "audioStart": start,
+                "audioEnd": t,
+                "words": all_words[-len(c["words"]) :],
+            }
+        )
     parts.append(np.zeros(int(TAIL * SR), dtype=np.float32))
     master = np.concatenate(parts)
     total_frames = int(np.ceil(len(master) / SR * FPS))
@@ -255,20 +308,56 @@ def main() -> None:
 
     raw = os.path.join(CACHE, "voiceover_raw.wav")
     write_wav(raw, master)
-    meas = subprocess.run([FFMPEG, "-hide_banner", "-i", raw, "-af", "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
-    m = json.loads(meas[meas.rindex("{"): meas.rindex("}") + 1])
+    meas = subprocess.run(
+        [
+            FFMPEG,
+            "-hide_banner",
+            "-i",
+            raw,
+            "-af",
+            "loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json",
+            "-f",
+            "null",
+            "-",
+        ],
+        capture_output=True,
+        text=True,
+    ).stderr
+    m = json.loads(meas[meas.rindex("{") : meas.rindex("}") + 1])
     af = (
         "loudnorm=I=-14:TP=-1.5:LRA=11:"
         f"measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:"
         f"measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true,aresample=48000"
     )
     out_wav = os.path.join(PUBLIC, "voiceover.wav")
-    subprocess.run([FFMPEG, "-v", "error", "-y", "-i", raw, "-af", af, "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", out_wav], check=True)
+    subprocess.run(
+        [
+            FFMPEG,
+            "-v",
+            "error",
+            "-y",
+            "-i",
+            raw,
+            "-af",
+            af,
+            "-ar",
+            "48000",
+            "-ac",
+            "1",
+            "-c:a",
+            "pcm_s16le",
+            out_wav,
+        ],
+        check=True,
+    )
     with wave.open(out_wav, "rb") as w:
         got = w.getnframes() / w.getframerate()
     print(f"voiceover.wav {got:.3f}s (target {total_sec:.3f}s)")
 
-    frame_starts = [0 if i == 0 else int(round((so["audioStart"] - VISUAL_LEAD) * FPS)) for i, so in enumerate(scenes_out)]
+    frame_starts = [
+        0 if i == 0 else int(round((so["audioStart"] - VISUAL_LEAD) * FPS))
+        for i, so in enumerate(scenes_out)
+    ]
     frame_starts.append(total_frames)
     scenes_ts = []
     for i, so in enumerate(scenes_out):
@@ -282,8 +371,22 @@ def main() -> None:
                 "durationFrames": frame_starts[i + 1] - f0,
                 "audioStartFrame": int(round(so["audioStart"] * FPS)) - f0,
                 "audioEndFrame": int(round(so["audioEnd"] * FPS)) - f0,
-                "sentences": [{"text": s["text"], "from": int(round(s["startSec"] * FPS)) - f0, "to": int(round(s["endSec"] * FPS)) - f0} for s in sentences_of(so["words"])],
-                "words": [{"w": w["w"], "f": int(round(w["s"] * FPS)) - f0, "t": int(round(w["e"] * FPS)) - f0} for w in so["words"]],
+                "sentences": [
+                    {
+                        "text": s["text"],
+                        "from": int(round(s["startSec"] * FPS)) - f0,
+                        "to": int(round(s["endSec"] * FPS)) - f0,
+                    }
+                    for s in sentences_of(so["words"])
+                ],
+                "words": [
+                    {
+                        "w": w["w"],
+                        "f": int(round(w["s"] * FPS)) - f0,
+                        "t": int(round(w["e"] * FPS)) - f0,
+                    }
+                    for w in so["words"]
+                ],
             }
         )
 
@@ -294,11 +397,15 @@ def main() -> None:
 
     nwords = len(all_words)
     speech = sum(so["audioEnd"] - so["audioStart"] for so in scenes_out)
-    print(f"words={nwords} speech={speech:.1f}s WPM={nwords / speech * 60:.1f} total={total_sec:.2f}s ({int(total_sec // 60)}:{total_sec % 60:05.2f}) frames={total_frames}")
+    print(
+        f"words={nwords} speech={speech:.1f}s WPM={nwords / speech * 60:.1f} total={total_sec:.2f}s ({int(total_sec // 60)}:{total_sec % 60:05.2f}) frames={total_frames}"
+    )
     print(f"first word at {all_words[0]['s']:.3f}s, last word ends {all_words[-1]['e']:.3f}s")
 
     with open(os.path.join(SRC, "timing.ts"), "w", encoding="utf-8") as f:
-        f.write("// AUTO-GENERATED by scripts/build_audio.py from the measured 48 kHz voiceover master. Do not edit.\n\n")
+        f.write(
+            "// AUTO-GENERATED by scripts/build_audio.py from the measured 48 kHz voiceover master. Do not edit.\n\n"
+        )
         f.write("export const FPS = 60;\n")
         f.write(f"export const TOTAL_DURATION_SEC = {total_sec:.4f};\n")
         f.write(f"export const TOTAL_FRAMES = {total_frames};\n")
@@ -311,20 +418,34 @@ def main() -> None:
             "  sentences: SentenceTiming[];\n  words: WordTiming[];\n}\n\n"
         )
         f.write("export const SCENES: SceneTiming[] = " + json.dumps(scenes_ts, indent=1) + ";\n\n")
-        f.write("export const sceneById = (id: string): SceneTiming => {\n  const s = SCENES.find((x) => x.id === id);\n  if (!s) throw new Error(`Unknown scene ${id}`);\n  return s;\n};\n")
+        f.write(
+            "export const sceneById = (id: string): SceneTiming => {\n  const s = SCENES.find((x) => x.id === id);\n  if (!s) throw new Error(`Unknown scene ${id}`);\n  return s;\n};\n"
+        )
 
     with open(os.path.join(SRC, "captions.ts"), "w", encoding="utf-8") as f:
-        f.write("// AUTO-GENERATED by scripts/build_audio.py from measured word boundaries. Do not edit.\n\n")
+        f.write(
+            "// AUTO-GENERATED by scripts/build_audio.py from measured word boundaries. Do not edit.\n\n"
+        )
         f.write('export type Highlight = "" | "gold" | "red";\n')
         f.write("export interface CaptionWord { s: number; e: number; w: string; h: Highlight }\n")
-        f.write("export interface CaptionCue { startSec: number; endSec: number; text: string; words: CaptionWord[] }\n\n")
+        f.write(
+            "export interface CaptionCue { startSec: number; endSec: number; text: string; words: CaptionWord[] }\n\n"
+        )
         f.write("export const CAPTIONS: CaptionCue[] = [\n")
         for c in cues:
             f.write("  " + json.dumps(c, ensure_ascii=False) + ",\n")
         f.write("];\n")
 
     with open(os.path.join(CACHE, "timing.json"), "w", encoding="utf-8") as f:
-        json.dump({"total_sec": total_sec, "total_frames": total_frames, "words": all_words, "scenes": scenes_ts}, f)
+        json.dump(
+            {
+                "total_sec": total_sec,
+                "total_frames": total_frames,
+                "words": all_words,
+                "scenes": scenes_ts,
+            },
+            f,
+        )
 
 
 if __name__ == "__main__":
